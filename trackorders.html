@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Tracking | MUSHQ BY LIBAAS KSA</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --text-main: #F8F8F8;
+            --accent-gold: #D4AF37;
+            --accent-gold-hover: #B89630;
+            --border-color: #333;
+            --card-bg: #111;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .tracking-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: 50px;
+        }
+
+        /* --- Header Styles --- */
+        .top-bar {
+            background-color: #111;
+            color: var(--accent-gold);
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .main-header {
+            background-color: var(--bg-dark);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .brand-sub {
+            display: block;
+            font-size: 12px;
+            color: var(--accent-gold);
+            letter-spacing: 2px;
+            margin-top: -2px;
+        }
+
+        .page-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            color: var(--accent-gold);
+            text-align: center;
+            margin: 30px 0 20px 0;
+        }
+
+        /* --- Cards --- */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 0 15px 20px 15px;
+        }
+
+        /* --- Search View --- */
+        #search-view h2 { font-family: 'Cormorant Garamond', serif; color: var(--text-main); font-size: 24px; margin-top: 0; }
+        #search-view p { color: #AAA; font-size: 14px; }
+
+        .input-group { margin-top: 20px; }
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--accent-gold);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            box-sizing: border-box;
+            border-radius: 4px;
+        }
+        .input-group input::placeholder { color: #666; }
+        .input-group input:focus { outline: none; border-color: var(--accent-gold-hover); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--accent-gold);
+            color: var(--bg-dark);
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover { background-color: var(--accent-gold-hover); }
+
+        .help-text { color: #888; font-size: 12px; text-align: center; margin-top: 15px; }
+        .help-text a { color: var(--accent-gold); text-decoration: none; }
+
+        /* --- Result View --- */
+        .hidden { display: none !important; }
+
+        .back-link {
+            background: none;
+            border: none;
+            color: var(--accent-gold);
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            padding: 0 0 15px 0;
+            display: inline-block;
+        }
+
+        .order-status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .order-id-label { font-size: 12px; color: #888; display: block; }
+        #displayOrderId { font-size: 18px; margin: 0; color: var(--text-main); }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            background-color: #222;
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+        }
+
+        /* --- Amazon-Style 7-Day Stepper UI --- */
+        .delivery-banner {
+            background: #1a1813;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .delivery-banner h3 {
+            margin: 0;
+            font-size: 16px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .delivery-banner .expected-date {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .stepper-wrapper {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 30px 0 25px 0;
+        }
+        .stepper-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 8%;
+            right: 8%;
+            height: 3px;
+            background: #333;
+            z-index: 1;
+        }
+        .stepper-line-progress {
+            position: absolute;
+            top: 18px;
+            left: 8%;
+            height: 3px;
+            background: var(--accent-gold);
+            z-index: 1;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            background: var(--card-bg);
+            padding: 0 4px;
+            flex: 1;
+        }
+        .step .circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #181818;
+            border: 2px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px auto;
+            color: #666;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .step.completed .circle {
+            border-color: var(--accent-gold);
+            background: var(--accent-gold);
+            color: #000;
+        }
+        .step.active .circle {
+            border-color: var(--accent-gold);
+            background: #111;
+            color: var(--accent-gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+        }
+        .step .label {
+            font-size: 11px;
+            color: #ccc;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        .step .step-date {
+            font-size: 10px;
+            color: var(--accent-gold);
+        }
+
+        /* --- Summary & Address & Aramex Boxes --- */
+        .summary-box h4, .address-box h4, .aramex-box h4 {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--accent-gold);
+            font-size: 20px;
+            margin: 0 0 15px 0;
+        }
+        .item-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-main); margin-bottom: 5px;}
+        .summary-line { display: flex; justify-content: space-between; font-size: 13px; color: #AAA; margin-bottom: 5px; }
+        hr { border: 0; border-top: 1px solid var(--border-color); margin: 15px 0; }
+        .summary-total { display: flex; justify-content: space-between; font-size: 16px; color: var(--text-main); font-weight: 600; margin-top: 10px;}
+
+        .address-box p { color: #AAA; font-size: 14px; margin: 5px 0; }
+        .address-box .contact-num { color: var(--text-main); }
+
+        /* --- Aramex Section Styles --- */
+        .aramex-box {
+            margin-top: 20px;
+            background: #15130f;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 6px;
+            padding: 15px;
+        }
+        .aramex-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #AAA;
+            margin-bottom: 8px;
+        }
+        .aramex-row span:last-child {
+            color: var(--text-main);
+            font-weight: 500;
+            text-align: right;
+        }
+        .aramex-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            text-align: center;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 4px;
+            margin-top: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        .aramex-btn:hover {
+            background-color: var(--accent-gold);
+            color: var(--bg-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tracking-container">
+        <!-- Brand Header -->
+        <div class="top-bar">
+            ✨ LUXURY COLLECTION | Fast Shipping Across Saudi Arabia ✨
+        </div>
+        <header class="main-header">
+            <a href="#" style="text-decoration: none;">
+                <h1 class="brand-logo">MUSHQ BY LIBAAS UAE🇦🇪 KSA🇸🇦</h1>
+                <span class="brand-sub">LUXURY YOU DESERVE</span>
+            </a>
+        </header>
+
+        <h2 class="page-title">Order Tracking</h2>
+
+        <!-- Step 1: Enter Order ID View -->
+        <div id="search-view" class="card">
+            <h2>Track Your Order</h2>
+            <p>Enter your Order ID to view delivery status and details.</p>
+            <div class="input-group">
+                <input type="text" id="orderInput" placeholder="MUSHQ-123456" autocomplete="off">
+            </div>
+            <button id="trackBtn" class="btn-primary">TRACK ORDER</button>
+            <p class="help-text">Need help? Check your confirmation email or <a href="https://wa.me/966571116528" target="_blank">Contact Support</a>.</p>
+        </div>
+
+        <!-- Step 2: Order Details View -->
+        <div id="result-view" class="card hidden">
+            <button id="backBtn" class="back-link">← Back to Search</button>
+            
+            <div class="order-status-header">
+                <div>
+                    <span class="order-id-label">Order ID / Tracking ID</span>
+                    <h3 id="displayOrderId">-</h3>
+                </div>
+                <div id="statusBadge" class="badge" style="display: none;">Processing</div>
+            </div>
+
+            <!-- Estimated Delivery Top Banner -->
+            <div class="delivery-banner">
+                <h3>Estimated Delivery: <span id="deliveryDateBanner" class="expected-date">Calculating...</span></h3>
+            </div>
+
+            <!-- Amazon Style 7-Day Stepper Timeline -->
+            <div class="stepper-wrapper">
+                <div class="stepper-line-progress" id="stepperProgressLine"></div>
+                
+                <div class="step" id="step-confirmed">
+                    <div class="circle"><i class="fas fa-check"></i></div>
+                    <div class="label">Confirmed</div>
+                    <div class="step-date" id="date-confirmed">-</div>
+                </div>
+                <div class="step" id="step-shipped">
+                    <div class="circle"><i class="fas fa-box"></i></div>
+                    <div class="label">Shipped</div>
+                    <div class="step-date" id="date-shipped">-</div>
+                </div>
+                <div class="step" id="step-transit">
+                    <div class="circle"><i class="fas fa-truck"></i></div>
+                    <div class="label">In Transit</div>
+                    <div class="step-date" id="date-transit">-</div>
+                </div>
+                <div class="step" id="step-delivered">
+                    <div class="circle"><i class="fas fa-house"></i></div>
+                    <div class="label">Delivered</div>
+                    <div class="step-date" id="date-delivered">-</div>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Order Summary Box -->
+            <div class="summary-box">
+                <h4>Order Summary</h4>
+                <div id="orderItemsContainer"></div>
+                <hr>
+                <div class="summary-total"><span>Total Amount</span> <span id="totalPrice">SAR 0</span></div>
+            </div>
+
+            <!-- Delivery Address Box -->
+            <div class="address-box" style="margin-top: 20px;">
+                <h4>Delivery Address</h4>
+                <p id="customerName">-</p>
+                <p id="customerAddress">-</p>
+                <p class="contact-num">Contact: <span id="customerPhone">-</span></p>
+            </div>
+
+            <!-- Aramex Shipment / Courier Details Section -->
+            <div class="aramex-box">
+                <h4>Courier Details</h4>
+                <div class="aramex-row">
+                    <span>Courier</span>
+                    <span id="aramexCourier">Aramex</span>
+                </div>
+                <div class="aramex-row">
+                    <span>Tracking Number</span>
+                    <span id="aramexTrackingNum">-</span>
+                </div>
+                <div class="aramex-row">
+                    <span>Shipment Status</span>
+                    <span id="aramexStatus">CONFIRMATION DONE</span>
+                </div>
+                <div class="aramex-row">
+                    <span>Service</span>
+                    <span id="aramexService">Express Parcel</span>
+                </div>
+                <div class="aramex-row">
+                    <span>Destination</span>
+                    <span id="aramexDestination">-</span>
+                </div>
+                <div class="aramex-row">
+                    <span>Last Update</span>
+                    <span id="aramexLastUpdate">-</span>
+                </div>
+                <a id="aramexTrackBtn" href="#" target="_blank" class="aramex-btn">TRACK SHIPMENT WITH ARAMEX</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK Scripts (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Configuration Setup
+        const firebaseConfig = {
+          apiKey: "AIzaSyCCQU5IqB0wStcqvnetheOcv2oVnD-RoXw",
+          authDomain: "mushqbylibaas.firebaseapp.com",
+          projectId: "mushqbylibaas",
+          storageBucket: "mushqbylibaas.firebasestorage.app",
+          messagingSenderId: "1057698747540",
+          appId: "1:1057698747540:web:e68337039fcb254f381081",
+          measurementId: "G-J1L758MD9G"
+        };
+
+        // Initialize Firebase safely
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        // Helper to format currency cleanly without double SAR
+        function formatAmount(amt) {
+            if (!amt && amt !== 0) return "SAR 0";
+            let cleanVal = String(amt).replace(/SAR/gi, '').trim();
+            return `SAR ${cleanVal}`;
+        }
+
+        // Helper Date Formatter (e.g. Oct 28) with fallback safety
+        function formatDateShort(dateObj) {
+            if (!dateObj || isNaN(dateObj.getTime())) return "";
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            return `${months[dateObj.getMonth()]} ${dateObj.getDate()}`;
+        }
+
+        // Helper Full Date Formatter (e.g. Wednesday, Nov 01) with fallback safety
+        function formatDateFull(dateObj) {
+            if (!dateObj || isNaN(dateObj.getTime())) return "";
+            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            return `${days[dateObj.getDay()]}, ${months[dateObj.getMonth()]} ${dateObj.getDate()}`;
+        }
+
+        // Custom Date Parser to safely handle DD/MM/YYYY, ISO strings, or Firestore Timestamps
+        function parseCustomDate(dateVal) {
+            if (!dateVal) return null;
+            if (typeof dateVal.toDate === 'function') return dateVal.toDate();
+            if (dateVal instanceof Date && !isNaN(dateVal.getTime())) return dateVal;
+            
+            // Standard parse attempt
+            let parsed = new Date(dateVal);
+            if (!isNaN(parsed.getTime())) return parsed;
+            
+            // Try DD/MM/YYYY string format (e.g., "19/08/2026, 01:51:39")
+            if (typeof dateVal === 'string') {
+                let parts = dateVal.trim().split(/[\/\s,:]+/);
+                if (parts.length >= 3) {
+                    let day = parseInt(parts[0], 10);
+                    let month = parseInt(parts[1], 10) - 1;
+                    let year = parseInt(parts[2], 10);
+                    let hours = parts[3] ? parseInt(parts[3], 10) : 0;
+                    let mins = parts[4] ? parseInt(parts[4], 10) : 0;
+                    let secs = parts[5] ? parseInt(parts[5], 10) : 0;
+                    let d = new Date(year, month, day, hours, mins, secs);
+                    if (!isNaN(d.getTime())) return d;
+                }
+            }
+            return null;
+        }
+
+        // Updated Timeline Generator Logic based on Real Order Creation Timestamp
+        function updateTimeline(orderTimestamp, rawStatus) {
+            let baseDate = parseCustomDate(orderTimestamp);
+            
+            if (!baseDate) {
+                baseDate = new Date();
+            }
+
+            // Fixed Dates based strictly on order creation date
+            let dateConfirmed = new Date(baseDate);                   
+            let dateShipped = new Date(baseDate); 
+            dateShipped.setDate(dateShipped.getDate() + 2);           
+            let dateTransit = new Date(baseDate); 
+            dateTransit.setDate(dateTransit.getDate() + 4);           
+            let dateDelivered = new Date(baseDate); 
+            dateDelivered.setDate(dateDelivered.getDate() + 7);       
+
+            // Display fixed stage dates
+            document.getElementById('date-confirmed').innerText = formatDateShort(dateConfirmed);
+            document.getElementById('date-shipped').innerText = formatDateShort(dateShipped);
+            document.getElementById('date-transit').innerText = formatDateShort(dateTransit);
+            document.getElementById('date-delivered').innerText = formatDateShort(dateDelivered);
+            
+            document.getElementById('deliveryDateBanner').innerText = formatDateFull(dateDelivered);
+
+            const steps = {
+                confirmed: document.getElementById('step-confirmed'),
+                shipped: document.getElementById('step-shipped'),
+                transit: document.getElementById('step-transit'),
+                delivered: document.getElementById('step-delivered')
+            };
+            const progressLine = document.getElementById('stepperProgressLine');
+
+            Object.values(steps).forEach(s => s.classList.remove('completed', 'active'));
+
+            // Auto-tick progress based on TODAY vs fixed stage dates
+            let today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let tConfirmed = new Date(dateConfirmed).setHours(0, 0, 0, 0);
+            let tShipped = new Date(dateShipped).setHours(0, 0, 0, 0);
+            let tTransit = new Date(dateTransit).setHours(0, 0, 0, 0);
+            let tDelivered = new Date(dateDelivered).setHours(0, 0, 0, 0);
+
+            let status = (rawStatus || '').toLowerCase();
+
+            if (status.includes('delivered') || today >= tDelivered) {
+                steps.confirmed.classList.add('completed');
+                steps.shipped.classList.add('completed');
+                steps.transit.classList.add('completed');
+                steps.delivered.classList.add('completed');
+                progressLine.style.width = '84%';
+            } else if (status.includes('transit') || status.includes('out for delivery') || today >= tTransit) {
+                steps.confirmed.classList.add('completed');
+                steps.shipped.classList.add('completed');
+                steps.transit.classList.add('active');
+                progressLine.style.width = '56%';
+            } else if (status.includes('shipped') || status.includes('dispatch') || today >= tShipped) {
+                steps.confirmed.classList.add('completed');
+                steps.shipped.classList.add('active');
+                progressLine.style.width = '28%';
+            } else {
+                steps.confirmed.classList.add('active');
+                progressLine.style.width = '0%';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchView = document.getElementById('search-view');
+            const resultView = document.getElementById('result-view');
+            const trackBtn = document.getElementById('trackBtn');
+            const backBtn = document.getElementById('backBtn');
+            const orderInput = document.getElementById('orderInput');
+
+            // Handle browser/phone Back button navigation properly without exiting the site
+            window.addEventListener('popstate', (event) => {
+                if (event.state && event.state.view === 'result') {
+                    searchView.classList.add('hidden');
+                    resultView.classList.remove('hidden');
+                } else {
+                    resultView.classList.add('hidden');
+                    searchView.classList.remove('hidden');
+                    orderInput.value = '';
+                    clearOrderUI();
+                }
+            });
+
+            // Support checking via URL parameter on initial load or refresh
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlOrderId = urlParams.get('id');
+            if (urlOrderId) {
+                const cleanUrlId = urlOrderId.trim();
+                orderInput.value = cleanUrlId;
+                fetchOrderData(cleanUrlId, false);
+            }
+
+            trackBtn.addEventListener('click', () => {
+                let orderId = orderInput.value.trim();
+                if (!orderId) {
+                    alert("Please enter a valid Order ID.");
+                    return;
+                }
+                fetchOrderData(orderId, true);
+            });
+
+            // Enter key support
+            orderInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    trackBtn.click();
+                }
+            });
+
+            async function fetchOrderData(searchId, pushHistory = true) {
+                trackBtn.innerText = "SEARCHING...";
+                trackBtn.disabled = true;
+
+                try {
+                    let docSnap = null;
+                    let foundData = null;
+
+                    // 1. Search directly by Firestore Document ID
+                    const directDocRef = db.collection("orders").doc(searchId);
+                    const directSnap = await directDocRef.get();
+
+                    if (directSnap.exists) {
+                        docSnap = directSnap;
+                        foundData = directSnap.data();
+                    } else {
+                        // 2. Search by trackingId
+                        let querySnapshot = await db.collection("orders")
+                            .where("trackingId", "==", searchId)
+                            .get();
+
+                        if (!querySnapshot.empty) {
+                            docSnap = querySnapshot.docs[0];
+                            foundData = docSnap.data();
+                        } else {
+                            // 3. Search by customTrackingId
+                            let querySnapshot2 = await db.collection("orders")
+                                .where("customTrackingId", "==", searchId)
+                                .get();
+
+                            if (!querySnapshot2.empty) {
+                                docSnap = querySnapshot2.docs[0];
+                                foundData = docSnap.data();
+                            }
+                        }
+                    }
+
+                    if (foundData) {
+                        let docId = docSnap.id;
+                        let trackingCode = foundData.trackingId || foundData.customTrackingId || searchId || docId;
+                        let orderStatus = foundData.status || "Processing";
+                        
+                        document.getElementById('displayOrderId').innerText = trackingCode;
+                        document.getElementById('statusBadge').innerText = orderStatus;
+                        
+                        let orderDate = foundData.createdAt || foundData.orderDate || foundData.timestamp || foundData.date || null;
+                        updateTimeline(orderDate, orderStatus);
+
+                        let itemsContainer = document.getElementById('orderItemsContainer');
+                        itemsContainer.innerHTML = '';
+                        
+                        if (foundData.items && Array.isArray(foundData.items) && foundData.items.length > 0) {
+                            let itemsHtml = '';
+                            foundData.items.forEach(item => {
+                                let qty = item.qty || item.quantity || 1;
+                                let rawPrice = item.price || 0;
+                                let cleanPrice = String(rawPrice).replace(/SAR/gi, '').trim();
+                                let numericPrice = parseFloat(cleanPrice) || 0;
+                                let itemTotal = numericPrice * qty;
+
+                                itemsHtml += `
+                                    <div class="item-row" style="margin-bottom:8px;">
+                                        <span>${item.title || item.name || 'Luxury Product'} (Qty: ${qty})</span>
+                                        <span>SAR ${itemTotal}</span>
+                                    </div>
+                                `;
+                            });
+                            itemsContainer.innerHTML = itemsHtml;
+                        } else {
+                            let name = foundData.itemName || "Luxury Product";
+                            let price = formatAmount(foundData.itemPrice || 0);
+                            let qty = foundData.itemQty || 1;
+
+                            itemsContainer.innerHTML = `
+                                <div class="item-row">
+                                    <span>${name}</span>
+                                    <span>${price}</span>
+                                </div>
+                                <div class="summary-line"><span>Qty:</span> <span>${qty}</span></div>
+                            `;
+                        }
+
+                        document.getElementById('totalPrice').innerText = formatAmount(foundData.totalAmount || foundData.totalPrice || foundData.total || 0);
+                        document.getElementById('customerName').innerText = foundData.customerName || foundData.name || "-";
+                        
+                        let customerAddr = foundData.customerAddress || foundData.address || "-";
+                        document.getElementById('customerAddress').innerText = customerAddr;
+                        document.getElementById('customerPhone').innerText = foundData.customerPhone || foundData.phone || "-";
+
+                        let aramexTrackingNumber = foundData.aramexTrackingNumber || foundData.courierTrackingNumber || trackingCode;
+                        document.getElementById('aramexTrackingNum').innerText = aramexTrackingNumber;
+                        document.getElementById('aramexStatus').innerText = "CONFIRMATION DONE";
+                        document.getElementById('aramexService').innerText = foundData.aramexService || "Express Parcel";
+                        document.getElementById('aramexDestination').innerText = customerAddr;
+                        document.getElementById('aramexLastUpdate').innerText = foundData.aramexLastUpdate || "Package info received";
+                        
+                        document.getElementById('aramexTrackBtn').href = `https://www.aramex.com/us/en/track/shipments?tracking-number=${encodeURIComponent(aramexTrackingNumber)}`;
+
+                        searchView.classList.add('hidden');
+                        resultView.classList.remove('hidden');
+
+                        if (pushHistory) {
+                            window.history.pushState({view: 'result', id: searchId}, "", `?id=${searchId}`);
+                        }
+                    } else {
+                        alert("Order ID not found. Please check and try again.");
+                    }
+                } catch (error) {
+                    console.error("Error fetching order:", error);
+                    alert("Something went wrong. Please check your connection.");
+                } finally {
+                    trackBtn.innerText = "TRACK ORDER";
+                    trackBtn.disabled = false;
+                }
+            }
+
+            function clearOrderUI() {
+                document.getElementById('orderItemsContainer').innerHTML = '';
+                document.getElementById('displayOrderId').innerText = '-';
+                document.getElementById('customerName').innerText = '-';
+                document.getElementById('customerAddress').innerText = '-';
+                document.getElementById('customerPhone').innerText = '-';
+                document.getElementById('aramexTrackingNum').innerText = '-';
+                document.getElementById('aramexStatus').innerText = '-';
+                document.getElementById('aramexDestination').innerText = '-';
+                document.getElementById('aramexLastUpdate').innerText = '-';
+            }
+
+            backBtn.addEventListener('click', () => {
+                window.history.back();
+            });
+        });
+    </script>
+</body>
+</html>

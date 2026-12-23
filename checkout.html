@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout - Mushq By Libaas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); align-items: center; justify-content: center; }
+        .modal-content { background: #121212; padding: 25px; border-radius: 16px; width: 92%; max-width: 420px; border: 1px solid rgba(212, 175, 55, 0.4); text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.6); max-height: 95vh; overflow-y: auto; font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        ✨ LUXURY COLLECTION | Free Shipping Across Saudi Arabia ✨
+    </div>
+
+    <header class="header">
+        <a href="index.html" class="logo">MUSHQ BY <span>LIBAAS</span></a>
+    </header>
+
+    <div class="container" style="max-width: 600px; margin-top: 20px;">
+        <h2 class="section-title">Secure Checkout</h2>
+        
+        <form id="checkoutForm" onsubmit="openPaymentModal(event)" style="background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-size:13px; color:var(--text-muted);">Full Name</label>
+                <input type="text" id="custName" required placeholder="Enter your full name" style="width:100%; padding:12px; background:var(--input-bg); border:1px solid var(--border-color); color:#fff; border-radius:6px; box-sizing:border-box;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-size:13px; color:var(--text-muted);">Country</label>
+                <input type="text" id="custCountry" value="Saudi Arabia" readonly style="width:100%; padding:12px; background:#18181c; border:1px solid var(--border-color); color:var(--accent-gold); border-radius:6px; font-weight:600; box-sizing:border-box;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-size:13px; color:var(--text-muted);">WhatsApp Number</label>
+                <input type="tel" id="custPhone" required placeholder="Enter WhatsApp number" style="width:100%; padding:12px; background:var(--input-bg); border:1px solid var(--border-color); color:#fff; border-radius:6px; box-sizing:border-box;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-size:13px; color:var(--text-muted);">Delivery Address (Saudi Arabia)</label>
+                <textarea id="custAddress" required rows="3" placeholder="House no, street, landmark, city" style="width:100%; padding:12px; background:var(--input-bg); border:1px solid var(--border-color); color:#fff; border-radius:6px; box-sizing:border-box;"></textarea>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-size:13px; color:var(--text-muted);">GPS Location Pin</label>
+                <button type="button" onclick="getLocation()" style="background:#1a1a1a; color:#fff; border:1px solid var(--accent-gold); padding:10px; width:100%; border-radius:6px; cursor:pointer; font-size:13px;">
+                    <i class="fa-solid fa-location-dot" style="color:var(--accent-gold);"></i> Fetch My Current Location
+                </button>
+                <p id="locationStatus" style="font-size:12px; color:var(--accent-gold); margin-top:6px;"></p>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 15px; margin-bottom: 20px;">
+                <h4 style="color:var(--accent-gold); margin-bottom:10px;">Order Summary</h4>
+                <div id="checkoutSummary" style="font-size:14px; color:#ddd;">Loading items...</div>
+            </div>
+
+            <button type="submit" id="orderBtn" style="width:100%; background:var(--accent-gold); color:#000; border:none; padding:14px; font-weight:bold; border-radius:6px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px;">
+                Proceed to Secure Payment
+            </button>
+        </form>
+    </div>
+
+    <!-- LUXURY PAYMENT MODAL POPUP -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #222; padding-bottom:8px;">
+                <h3 style="color: #d4af37; margin:0; font-size:17px;"><i class="fa-solid fa-shield-halved"></i> Complete Payment</h3>
+                <button onclick="closeModal()" style="background:none; border:none; color:#888; font-size:18px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- COD NOTIFICATION NOTICE -->
+<div style="
+    background: linear-gradient(135deg, #450000, #240000);
+    border: 2px solid #ff2525;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 12px rgba(255, 0, 0, 0.35);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+">
+
+    <i class="fa-solid fa-triangle-exclamation"
+       style="
+       color: #ffdf00;
+       font-size: 25px;
+       margin-top: 3px;
+       flex-shrink: 0;
+       ">
+    </i>
+
+    <div style="
+        font-size: 14px;
+        color: #ffffff;
+        line-height: 1.6;
+    ">
+        <strong style="font-weight: 900;">
+            <span style="color: #ffffff;">IMPORTANT:</span>
+            <span style="color: #ffdf00;">
+                CASH ON DELIVERY (COD) IS NOT AVAILABLE.
+            </span>
+        </strong>
+
+        <br>
+
+        <span style="font-weight: 700;">
+            Please proceed with digital payment to secure your purchase.
+        </span>
+    </div>
+
+</div>
+
+            <div id="amountBox" style="background:#1a1a1a; padding:10px; border-radius:8px; margin-bottom:12px; border:1px solid #333;">
+                <div style="font-size: 11px; color: #888; text-transform:uppercase; letter-spacing:1px;">Order Total</div>
+                <div id="modalAmount" style="font-size: 20px; font-weight: 700; color: #d4af37; margin-top:2px;">SAR 0</div>
+            </div>
+
+            <!-- Saudi Arabia Payment Section -->
+            <div id="saudiPaymentSection">
+                <div style="background:#fff; padding:6px; display:inline-block; border-radius:8px; border:2px solid #d4af37; margin-bottom:8px;">
+                    <img id="liveQrImage" src="saudi-qr.jpg" alt="Saudi QR" style="width:130px; height:130px; display:block;" onerror="this.src='https://via.placeholder.com/130?text=QR+Code'">
+                </div>
+                <p style="font-size:11px; color:#aaa; margin:0 0 10px 0;">Scan with STC Pay, Al Rajhi, or any Saudi Banking App</p>
+
+                <!-- BANK TRANSFER IBAN CARD SECTION -->
+                <div style="background: #18181c; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span id="liveBankName" style="font-size: 10px; color: #d4af37; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">BANK NAME: AlRAJHI BANK</span>
+                        <span id="ibanCopyStatus" style="font-size: 10px; color: #2ecc71; font-weight: 600; display: none;">IBAN Copied</span>
+                    </div>
+                    <div style="font-size: 10px; color: #aaa; margin-bottom: 4px;">IBAN (For Bank Transfer)</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; background: #121212; border: 1px solid #333; border-radius: 6px; padding: 6px 10px; gap: 8px;">
+                        <span id="ibanText" style="font-family: monospace; font-size: 11.5px; color: #fff; letter-spacing: 0.5px; word-break: break-all;">SA 5980000869608018444691</span>
+                        <button type="button" onclick="copyIban()" style="background: #d4af37; color: #000; border: none; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer; text-transform: uppercase; white-space: nowrap; transition: background 0.2s;">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- BANK LOGOS ROW -->
+                <div style="display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; align-items: center;">
+                    <span style="background: #1a1a1a; padding: 4px 8px; border-radius: 4px; border: 1px solid #333; font-size: 10px; color: #fff; font-weight: 600;">stc pay</span>
+                    <span style="background: #1a1a1a; padding: 4px 8px; border-radius: 4px; border: 1px solid #333; font-size: 10px; color: #3498db; font-weight: 600;">Al Rajhi</span>
+                    <span style="background: #1a1a1a; padding: 4px 8px; border-radius: 4px; border: 1px solid #333; font-size: 10px; color: #fff; font-weight: 600;">SABB</span>
+                    <span style="background: #1a1a1a; padding: 4px 8px; border-radius: 4px; border: 1px solid #333; font-size: 10px; color: #2ecc71; font-weight: 600;">NCB</span>
+                </div>
+            </div>
+
+            <!-- UPDATED BUTTON TEXT -->
+            <button onclick="submitFinalOrder()" style="width:100%; background:#d4af37; color:#000; border:none; padding:12px; font-weight:bold; border-radius:6px; cursor:pointer; margin-bottom:10px; text-transform:uppercase; font-size:12px; letter-spacing:0.5px;">
+                COMPLETE PAYMENT & <i class="fa-solid fa-lock" style="font-size:11px;"></i> CONFIRM ORDER
+            </button>
+            
+            <div style="font-size: 10.5px; color: #888; margin-bottom: 8px;">
+                Instant Order Confirmation. Your order will be processed immediately upon payment.
+            </div>
+
+            <!-- SECURE TRUST BADGES -->
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #222; flex-wrap: wrap;">
+                <span style="font-size: 10px; color: #aaa; background: #1a1a1a; padding: 3px 6px; border-radius: 4px; border: 1px solid #333;"><i class="fa-solid fa-shield" style="color:#2ecc71;"></i> PCI DSS</span>
+                <span style="font-size: 10px; color: #aaa; background: #1a1a1a; padding: 3px 6px; border-radius: 4px; border: 1px solid #333;"><i class="fa-solid fa-lock" style="color:#d4af37;"></i> 256-Bit SSL</span>
+                <span style="font-size: 10px; color: #aaa; background: #1a1a1a; padding: 3px 6px; border-radius: 4px; border: 1px solid #333;"><i class="fa-solid fa-check-circle" style="color:#3498db;"></i> Norton Secured</span>
+            </div>
+
+            <!-- PAYMENT CARDS FOOTER -->
+            <div style="display: flex; justify-content: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #aaa;">
+                <span style="color: #2ecc71; font-weight: 700; font-size: 11px;">mada</span>
+                <span style="color: #3498db; font-weight: 700; font-size: 11px;">VISA</span>
+                <span style="color: #e74c3c; font-weight: 700; font-size: 11px;">Mastercard</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCQU5IqB0wStcqvnetheOcv2oVnD-RoXw",
+            authDomain: "mushqbylibaas.firebaseapp.com",
+            projectId: "mushqbylibaas",
+            storageBucket: "mushqbylibaas.firebasestorage.app",
+            messagingSenderId: "1057698747540",
+            appId: "1:1057698747540:web:e68337039fcb254f381081",
+            measurementId: "G-J1L758MD9G"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        let lat = "";
+        let lng = "";
+        let totalSarAmount = 0;
+        let customerData = {};
+
+        document.addEventListener("DOMContentLoaded", () => {
+            listenToLivePaymentSettings();
+
+            const summaryDiv = document.getElementById('checkoutSummary');
+            let cart = [];
+            
+            try {
+                cart = JSON.parse(localStorage.getItem('mushqCart')) || [];
+            } catch (err) {
+                cart = [];
+            }
+            
+            if (cart.length === 0) {
+                summaryDiv.innerHTML = '<p style="color:red;">No product selected! Please go back and select a product.</p>';
+                return;
+            }
+
+            totalSarAmount = 0;
+            let html = '<ul style="padding-left:15px; margin:0 0 10px 0;">';
+            cart.forEach(item => {
+                let itemTotal = Number(item.price) * Number(item.qty);
+                totalSarAmount += itemTotal;
+                html += `<li style="margin-bottom:4px; color:#fff;">${item.title} (Qty: ${item.qty}) - <b>SAR ${itemTotal}</b></li>`;
+            });
+            html += '</ul>';
+
+            html += `
+                <div style="font-size:13px; color:#aaa; border-top:1px dashed #444; padding-top:8px; margin-top:6px;">
+                    <div>Shipping: <b style="color:#2ecc71;">FREE Delivery</b> 🇸🇦</div>
+                </div>
+                <div style="color: #ff6b6b; font-size: 13px; margin-top: 3px;">Cash On Delivery Not Available</div>
+                <div style="margin-top:8px; font-weight:bold; font-size:16px; color:var(--accent-gold);">
+                    Total Amount: SAR ${totalSarAmount}
+                </div>
+            `;
+            summaryDiv.innerHTML = html;
+        });
+
+        // ===============================================
+        // REALTIME LISTENER FOR ADMIN PAYMENT SETTINGS
+        // ===============================================
+        function listenToLivePaymentSettings() {
+            db.collection("settings").doc("payment").onSnapshot((docSnap) => {
+                if (docSnap.exists) {
+                    const data = docSnap.data();
+                    if (data.bankName) {
+                        document.getElementById('liveBankName').innerText = `BANK NAME: ${data.bankName}`;
+                    }
+                    if (data.ibanNumber) {
+                        document.getElementById('ibanText').innerText = data.ibanNumber;
+                    }
+                    if (data.qrImageUrl) {
+                        document.getElementById('liveQrImage').src = data.qrImageUrl;
+                    }
+                }
+            });
+        }
+
+        function getLocation() {
+            const status = document.getElementById('locationStatus');
+            if (navigator.geolocation) {
+                status.innerText = "Fetching location...";
+                navigator.geolocation.getCurrentPosition((position) => {
+                    lat = position.coords.latitude;
+                    lng = position.coords.longitude;
+                    status.innerText = `Location captured!`;
+                }, (error) => {
+                    status.innerText = "Unable to retrieve location. Address is sufficient.";
+                });
+            } else {
+                status.innerText = "Geolocation not supported.";
+            }
+        }
+
+        function copyIban() {
+            const ibanValue = document.getElementById('ibanText').innerText;
+            const statusEl = document.getElementById('ibanCopyStatus');
+            
+            navigator.clipboard.writeText(ibanValue).then(() => {
+                statusEl.style.display = 'inline';
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 2500);
+            }).catch(err => {
+                alert("Failed to copy IBAN");
+            });
+        }
+
+        function openPaymentModal(e) {
+            e.preventDefault();
+            customerData = {
+                name: document.getElementById('custName').value,
+                country: "Saudi Arabia",
+                phone: document.getElementById('custPhone').value,
+                address: document.getElementById('custAddress').value
+            };
+
+            if (totalSarAmount <= 0) {
+                alert("Invalid total amount. Please re-select the product.");
+                return;
+            }
+
+            document.getElementById('modalAmount').innerText = "SAR " + totalSarAmount;
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function submitFinalOrder() {
+            const cartItems = JSON.parse(localStorage.getItem('mushqCart')) || [];
+            const generatedOrderId = 'MUSHQ-' + Math.floor(100000 + Math.random() * 900000);
+            
+            db.collection("orders").add({
+                orderId: generatedOrderId,
+                customerName: customerData.name,
+                country: customerData.country,
+                phone: customerData.phone,
+                address: customerData.address,
+                location: { latitude: lat || 'Not shared', longitude: lng || 'Not shared' },
+                items: cartItems,
+                totalAmount: `SAR ${totalSarAmount}`,
+                paymentStatus: "Pending Verification",
+                status: "Pending Confirmation",
+                orderDate: new Date().toLocaleString()
+            })
+            .then(() => {
+                localStorage.setItem('lastOrderTrackingId', generatedOrderId);
+                localStorage.removeItem('mushqCart');
+                window.location.href = 'success.html';
+            })
+            .catch((error) => {
+                alert("Error: " + error.message);
+            });
+        }
+    </script>
+</body>
+</html>
