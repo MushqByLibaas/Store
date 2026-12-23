@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mushq By Libaas | Exclusive Luxury Wear Saudi Arabia</title>
+    <meta name="google-site-verification" content="9jCrfGwycu71WxCJceFg17MDLa5Wwwzp3dKu0B0GwOk" />
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Smooth professional transition to remove blinking/jhatka */
+        #dynamicCategoriesSections {
+            opacity: 0;
+            transition: opacity 0.18s ease-in-out;
+        }
+        #dynamicCategoriesSections.loaded {
+            opacity: 1;
+        }
+
+        /* Example-style Gold Loading State */
+        .products-loader-box {
+            padding: 46px 20px 54px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+        .gold-spinner-ring {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                rgba(212, 175, 55, 0.08) 0deg,
+                rgba(212, 175, 55, 0.18) 210deg,
+                #f3cf55 300deg,
+                #d4af37 360deg
+            );
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+            animation: goldSpin 0.95s linear infinite;
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.28);
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.35));
+        }
+        .loader-please-wait {
+            margin: 4px 0 0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #d4af37;
+            letter-spacing: 0.4px;
+        }
+        .loader-subtext {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            color: #b8b8b8;
+            letter-spacing: 0.2px;
+        }
+        @keyframes goldSpin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        ✨ LUXURY COLLECTION | Fast Shipping Across Saudi Arabia ✨
+    </div>
+
+    <div class="trust-badges-bar">
+        <div class="trust-item"><i class="fa-solid fa-shield-check"></i> Secure Payments</div>
+        <div class="trust-item"><i class="fa-solid fa-truck-fast"></i> KSA Fast Delivery</div>
+        <div class="trust-item"><i class="fa-solid fa-award"></i> Premium Quality</div>
+        <div class="trust-item"><i class="fa-solid fa-headset"></i> 24/7 Support</div>
+    </div>
+
+    <header class="header">
+        <a href="index.html" class="logo">MUSK BY <span>LIBAAS</span></a>
+        
+        <div class="header-trust">
+            <span>🔒 Secure Checkout</span>
+            <span>🇸🇦 KSA Express</span>
+        </div>
+
+        <div class="cart-btn-luxury" onclick="toggleCartDrawer()">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="cart-count-badge" id="cartCount">0</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Dynamic Banner -->
+        <div class="luxury-banner" id="dynamicBannerContainer" style="display: none; margin-bottom: 20px; border-radius: 10px; overflow: hidden; border: 1px solid #333;">
+            <img id="liveBannerImg" src="" alt="Luxury Collection Banner" style="width: 100%; height: auto; display: block; max-height: 350px; object-fit: cover;">
+        </div>
+
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search Luxury Suits, Party Wear..." onkeyup="filterProducts()">
+        </div>
+
+        <!-- Professional Container -->
+        <div id="dynamicCategoriesSections" class="loaded">
+            <div id="loadingSkeleton" class="products-loader-box">
+                <div class="gold-spinner-ring" aria-hidden="true"></div>
+                <p class="loader-please-wait">Please Wait...</p>
+                <p class="loader-subtext">Loading Products...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="reviews-section">
+        <h2 style="text-align: center; color: var(--accent-gold); margin-bottom: 25px; font-family: 'Cinzel', serif;">What Our KSA Customers Say</h2>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div style="color: #f39c12; margin-bottom: 8px;">⭐⭐⭐⭐⭐</div>
+                <p style="font-size: 13px; color: #ddd; margin-bottom: 10px; font-style: italic;">"Amazing fabric quality, fast delivery in Riyadh."</p>
+                <p style="font-size: 12px; color: var(--accent-gold); font-weight: bold; margin: 0;">– Faisal A.</p>
+            </div>
+            <div class="review-card">
+                <div style="color: #f39c12; margin-bottom: 8px;">⭐⭐⭐⭐⭐</div>
+                <p style="font-size: 13px; color: #ddd; margin-bottom: 10px; font-style: italic;">"Pure luxury look, exactly like the pictures."</p>
+                <p style="font-size: 12px; color: var(--accent-gold); font-weight: bold; margin: 0;">– Sarah M.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCartDrawer()"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Your Shopping Bag</h3>
+            <button class="close-cart" onclick="toggleCartDrawer()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="cart-body" id="cartItemsContainer">
+            <p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Your cart is empty.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span>Subtotal:</span>
+                <span id="cartSubtotal">SAR 0</span>
+            </div>
+            <button class="checkout-btn" onclick="proceedToCheckout()">
+                Proceed to Checkout ⚡
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCQU5IqB0wStcqvnetheOcv2oVnD-RoXw",
+            authDomain: "mushqbylibaas.firebaseapp.com",
+            projectId: "mushqbylibaas",
+            storageBucket: "mushqbylibaas.firebasestorage.app",
+            messagingSenderId: "1057698747540",
+            appId: "1:1057698747540:web:e68337039fcb254f381081",
+            measurementId: "G-J1L758MD9G"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const db = firebase.firestore();
+        db.enablePersistence({ synchronizeTabs: true }).catch((err) => {});
+
+        const EDGE_PRODUCTS_URL = "https://my-worker.didwanarajasthan.workers.dev/products";
+
+        let lastRenderHash = "";
+        let renderGeneration = 0;
+
+        function safeSetCache(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (e) {
+                // If localStorage quota is full (e.g., large base64 images), trim oldest cache keys safely
+                try {
+                    localStorage.removeItem('mushq_cached_products');
+                    localStorage.setItem(key, value);
+                } catch (e2) {}
+            }
+        }
+
+        function buildProductCardHtml(item, isPriority) {
+            const pId = item.id;
+            const p = item.data || {};
+            const safeImage = p.image || (p.images && p.images[0]) || 'https://via.placeholder.com/300';
+            const titleLower = (p.title || '').toLowerCase();
+            const safeTitleJs = String(p.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const safeImgJs = String(safeImage).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const imgAttrs = isPriority
+                ? `decoding="async" fetchpriority="high"`
+                : `loading="lazy" decoding="async"`;
+
+            return `
+                <div class="product-card" data-title="${titleLower}" style="cursor:pointer;" onclick="openProductDetail('${pId}')">
+                    <div class="card-img-wrapper">
+                        <img src="${safeImage}" alt="${p.title || ''}" ${imgAttrs} onerror="this.src='https://via.placeholder.com/300'">
+                    </div>
+                    <div class="card-content-area">
+                        <h3 class="product-title">${p.title || ''}</h3>
+                        <div class="product-price">SAR ${p.price ?? ''}</div>
+                    </div>
+                    <div class="product-btn-group" onclick="event.stopPropagation();">
+                        <button class="card-add-btn" onclick="addToCartAndNotify('${safeTitleJs}', ${Number(p.price) || 0}, '${safeImgJs}')"><i class="fa-solid fa-bag-shopping"></i> Add</button>
+                        <button class="card-buy-btn" onclick="directOrder('${safeTitleJs}', ${Number(p.price) || 0}, '${safeImgJs}')">Buy Now</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- INSTANT CACHE LOAD ---
+        (function() {
+            try {
+                const cachedProducts = localStorage.getItem('mushq_cached_products');
+                const cachedCategories = localStorage.getItem('mushq_cached_categories');
+                const cachedBanner = localStorage.getItem('mushq_cached_banner');
+
+                if (cachedBanner) {
+                    const bannerImg = document.getElementById('liveBannerImg');
+                    const bannerContainer = document.getElementById('dynamicBannerContainer');
+                    if (bannerImg && bannerContainer) {
+                        bannerImg.src = cachedBanner;
+                        bannerContainer.style.display = 'block';
+                    }
+                }
+
+                if (cachedProducts) {
+                    const products = JSON.parse(cachedProducts);
+                    const categories = cachedCategories ? JSON.parse(cachedCategories) : [];
+                    if (Array.isArray(products) && products.length > 0) {
+                        window._liveProducts = products;
+                        window._liveCategories = categories;
+                        renderStoreUI(categories, products, { immediateFirstBatch: true });
+                    }
+                }
+            } catch (e) {}
+        })();
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateCartCount();
+            initRealtimeListeners();
+        });
+
+        async function loadProductsFromEdge() {
+            try {
+                const res = await fetch(EDGE_PRODUCTS_URL, {
+                    method: "GET",
+                    headers: { "Accept": "application/json" }
+                });
+                if (!res.ok) throw new Error(`Edge HTTP ${res.status}`);
+
+                const payload = await res.json();
+                const rawList = Array.isArray(payload)
+                    ? payload
+                    : (Array.isArray(payload.products) ? payload.products : []);
+
+                const normalized = rawList.map((doc, idx) => ({
+                    id: doc.id || doc._id || `prod-${idx}`,
+                    data: doc.data && typeof doc.data === "object" ? doc.data : doc
+                }));
+
+                if (normalized.length > 0) {
+                    window._liveProducts = normalized;
+                    safeSetCache('mushq_cached_products', JSON.stringify(normalized));
+                    triggerUIRender();
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function initRealtimeListeners() {
+            loadProductsFromEdge().then((ok) => {
+                if (!ok) {
+                    db.collection("products").onSnapshot({ includeMetadataChanges: false }, (prodSnapshot) => {
+                        let liveProducts = [];
+                        if (prodSnapshot && !prodSnapshot.empty) {
+                            prodSnapshot.forEach(doc => {
+                                liveProducts.push({ id: doc.id, data: doc.data() });
+                            });
+                        }
+                        if (liveProducts.length > 0) {
+                            window._liveProducts = liveProducts;
+                            safeSetCache('mushq_cached_products', JSON.stringify(liveProducts));
+                            triggerUIRender();
+                        }
+                    }, (err) => {});
+                }
+            });
+
+            db.collection("categories").onSnapshot((catSnapshot) => {
+                let liveCategories = [];
+                if (catSnapshot && !catSnapshot.empty) {
+                    catSnapshot.forEach(doc => {
+                        const d = doc.data();
+                        const cName = d.name || d.title || d.categoryName || doc.id;
+                        liveCategories.push({ id: doc.id, name: cName, ...d });
+                    });
+                    liveCategories.sort((a, b) => (a.order || 1) - (b.order || 1));
+                }
+                window._liveCategories = liveCategories;
+                safeSetCache('mushq_cached_categories', JSON.stringify(liveCategories));
+                triggerUIRender();
+            }, (err) => {});
+
+            db.collection("settings").doc("bannerConfig").onSnapshot((bannerDoc) => {
+                if (bannerDoc && bannerDoc.exists && bannerDoc.data().bannerImage) {
+                    const bannerUrl = bannerDoc.data().bannerImage;
+                    safeSetCache('mushq_cached_banner', bannerUrl);
+                    const bannerImg = document.getElementById('liveBannerImg');
+                    const bannerContainer = document.getElementById('dynamicBannerContainer');
+                    if (bannerImg && bannerContainer) {
+                        bannerImg.src = bannerUrl;
+                        bannerContainer.style.display = 'block';
+                    }
+                }
+            }, (err) => {});
+        }
+
+        function triggerUIRender() {
+            const products = window._liveProducts || [];
+            let categories = window._liveCategories || [];
+
+            if (categories.length === 0 && products.length > 0) {
+                const catSet = new Set();
+                products.forEach(item => {
+                    const pCat = (item.data.category || 'New Arrivals').trim();
+                    catSet.add(pCat);
+                });
+                catSet.forEach(catName => {
+                    categories.push({ name: catName });
+                });
+            }
+
+            if (products.length > 0) {
+                renderStoreUI(categories, products, { immediateFirstBatch: true });
+            }
+        }
+
+        function computeDataHash(categories, products) {
+            const catPart = (categories || []).map(c => `${c.id || ''}:${c.name || c.title || ''}:${c.order || 0}`).join('|');
+            const prodPart = (products || []).map(p => {
+                const d = p.data || {};
+                const pin = (d.pinned === true || d.isPinned === true || d.pin === true || Number(d.pinned) > 0 || Number(d.pin) > 0) ? 1 : 0;
+                return `${p.id}:${d.title || ''}:${d.price || ''}:${d.category || ''}:${pin}:${d.image || ''}`;
+            }).join('|');
+            return `${catPart}##${prodPart}`;
+        }
+
+        function renderStoreUI(categories, products, options = {}) {
+            const container = document.getElementById('dynamicCategoriesSections');
+            if (!container) return;
+
+            const currentHash = computeDataHash(categories, products);
+            if (currentHash === lastRenderHash && container.classList.contains('loaded') && !document.getElementById('loadingSkeleton')) {
+                return;
+            }
+            lastRenderHash = currentHash;
+
+            if (!categories || categories.length === 0) {
+                categories = [{ name: "New Arrivals" }];
+            }
+
+            const sections = [];
+            const usedProductIds = new Set();
+
+            categories.forEach((cat, index) => {
+                const catName = cat.name || cat.title || cat.category || 'Collection';
+                let matchedProducts = products.filter(item => {
+                    const pCat = (item.data.category || '').trim().toLowerCase();
+                    return pCat === catName.trim().toLowerCase();
+                });
+
+                if (index === 0 && matchedProducts.length === 0 && products.length > 0) {
+                    matchedProducts = products.slice();
+                }
+
+                matchedProducts.sort((a, b) => {
+                    const aPinned = (a.data.pinned === true || a.data.isPinned === true || a.data.pin === true || Number(a.data.pinned) > 0 || Number(a.data.pin) > 0) ? 1 : 0;
+                    const bPinned = (b.data.pinned === true || b.data.isPinned === true || b.data.pin === true || Number(b.data.pinned) > 0 || Number(b.data.pin) > 0) ? 1 : 0;
+                    return bPinned - aPinned;
+                });
+
+                if (matchedProducts.length > 0) {
+                    matchedProducts.forEach(m => usedProductIds.add(m.id));
+                    sections.push({ title: catName.toUpperCase(), items: matchedProducts });
+                }
+            });
+
+            const leftover = products.filter(item => !usedProductIds.has(item.id));
+            if (leftover.length > 0) {
+                sections.push({ title: 'FEATURED PRODUCTS', items: leftover });
+            }
+
+            if (sections.length === 0 && products.length > 0) {
+                sections.push({ title: 'FEATURED PRODUCTS', items: products });
+            }
+
+            // Cancel any in-flight progressive batching from an older snapshot
+            const gen = ++renderGeneration;
+            const INITIAL_CARDS_PER_SECTION = options.immediateFirstBatch ? 6 : 12;
+            const CHUNK_SIZE = 8;
+
+            container.innerHTML = '';
+            const gridRefs = [];
+
+            sections.forEach((sec, secIdx) => {
+                const h2 = document.createElement('h2');
+                h2.className = 'section-title';
+                h2.style.marginTop = secIdx === 0 ? '10px' : '40px';
+                h2.textContent = sec.title;
+
+                const grid = document.createElement('div');
+                grid.className = 'product-grid';
+
+                const firstBatch = sec.items.slice(0, INITIAL_CARDS_PER_SECTION);
+                grid.innerHTML = firstBatch.map((item, i) => buildProductCardHtml(item, secIdx === 0 && i < 2)).join('');
+
+                container.appendChild(h2);
+                container.appendChild(grid);
+
+                const remaining = sec.items.slice(INITIAL_CARDS_PER_SECTION);
+                if (remaining.length > 0) {
+                    gridRefs.push({ grid, remaining, offset: 0 });
+                }
+            });
+
+            container.classList.add('loaded');
+
+            // Stream remaining products in small chunks so first paint is near-instant
+            function appendNextChunks() {
+                if (gen !== renderGeneration) return;
+                let hasMore = false;
+
+                for (let i = 0; i < gridRefs.length; i++) {
+                    const entry = gridRefs[i];
+                    if (entry.offset >= entry.remaining.length) continue;
+
+                    const slice = entry.remaining.slice(entry.offset, entry.offset + CHUNK_SIZE);
+                    entry.offset += slice.length;
+                    entry.grid.insertAdjacentHTML('beforeend', slice.map(item => buildProductCardHtml(item, false)).join(''));
+
+                    if (entry.offset < entry.remaining.length) {
+                        hasMore = true;
+                    }
+                }
+
+                if (hasMore) {
+                    if (typeof requestAnimationFrame === 'function') {
+                        requestAnimationFrame(() => setTimeout(appendNextChunks, 16));
+                    } else {
+                        setTimeout(appendNextChunks, 16);
+                    }
+                }
+            }
+
+            if (gridRefs.length > 0) {
+                setTimeout(appendNextChunks, 16);
+            }
+        }
+
+        function openProductDetail(productId) {
+            try {
+                const liveProds = window._liveProducts || [];
+                const foundItem = liveProds.find(item => item.id === productId);
+                if (foundItem && foundItem.data) {
+                    const pData = Object.assign({}, foundItem.data, { id: productId });
+                    localStorage.setItem('mushq_current_product', JSON.stringify(pData));
+                }
+            } catch (e) {}
+            window.location.href = `product.html?id=${encodeURIComponent(productId)}`;
+        }
+
+        function addToCartAndNotify(title, price, image) {
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('mushqCart')) || []; } catch(e){}
+            let existing = cart.find(item => item.title === title);
+            if (existing) {
+                existing.qty += 1;
+                existing.image = image;
+            } else {
+                cart.push({ title: title, price: price, image: image, qty: 1 });
+            }
+            try { localStorage.setItem('mushqCart', JSON.stringify(cart)); } catch(e){}
+            updateCartCount();
+            showToast("Added to bag successfully!");
+        }
+
+        function showToast(message) {
+            let existingToast = document.getElementById('toastNotification');
+            if (existingToast) existingToast.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'toastNotification';
+            toast.innerText = message;
+            toast.style.cssText = "position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#d4af37; color:#000; padding:10px 20px; border-radius:30px; font-weight:600; font-size:13px; z-index:3000; box-shadow:0 4px 12px rgba(0,0,0,0.3); transition: opacity 0.3s;";
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('cartOverlay');
+            drawer.classList.toggle('open');
+            overlay.classList.toggle('active');
+            if (drawer.classList.contains('open')) {
+                renderCartItems();
+            }
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cartItemsContainer');
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('mushqCart')) || []; } catch(e){}
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Your cart is empty.</p>';
+                document.getElementById('cartSubtotal').innerText = 'SAR 0';
+                return;
+            }
+
+            let html = '';
+            let subtotal = 0;
+
+            cart.forEach((item, index) => {
+                let itemTotal = item.price * item.qty;
+                subtotal += itemTotal;
+                let itemImg = item.image && item.image !== 'undefined' ? item.image : 'https://via.placeholder.com/50';
+                
+                html += `
+                    <div class="cart-item" style="display: flex; align-items: center; gap: 10px; margin-bottom:12px; border-bottom:1px solid #333; padding-bottom:10px;">
+                        <img src="${itemImg}" alt="" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #333;" onerror="this.src='https://via.placeholder.com/50'">
+                        <div style="flex: 1;">
+                            <h4 style="margin:0 0 4px 0; font-size:12px; color:#fff; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">${item.title}</h4>
+                            <div style="font-size:11px; color:var(--accent-gold); font-weight:bold;">SAR ${item.price} x ${item.qty} = SAR ${itemTotal}</div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <button onclick="changeQty(${index}, -1)" style="background:#222; color:#fff; border:1px solid #444; width:20px; height:20px; cursor:pointer; border-radius:4px;">-</button>
+                                <span style="font-size:11px; font-weight:bold; color:#fff; min-width:14px; text-align:center;">${item.qty}</span>
+                                <button onclick="changeQty(${index}, 1)" style="background:#222; color:#fff; border:1px solid #444; width:20px; height:20px; cursor:pointer; border-radius:4px;">+</button>
+                            </div>
+                            <button onclick="removeItem(${index})" style="background:transparent; border:none; color:#ff4d4d; cursor:pointer; font-size:11px;"><i class="fa-solid fa-trash"></i> Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            document.getElementById('cartSubtotal').innerText = 'SAR ' + subtotal;
+        }
+
+        function changeQty(index, delta) {
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('mushqCart')) || []; } catch(e){}
+            if (cart[index]) {
+                cart[index].qty += delta;
+                if (cart[index].qty <= 0) {
+                    cart.splice(index, 1);
+                }
+            }
+            try { localStorage.setItem('mushqCart', JSON.stringify(cart)); } catch(e){}
+            updateCartCount();
+            renderCartItems();
+        }
+
+        function removeItem(index) {
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('mushqCart')) || []; } catch(e){}
+            cart.splice(index, 1);
+            try { localStorage.setItem('mushqCart', JSON.stringify(cart)); } catch(e){}
+            updateCartCount();
+            renderCartItems();
+        }
+
+        function updateCartCount() {
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('mushqCart')) || []; } catch(e){}
+            let totalCount = cart.reduce((sum, item) => sum + Number(item.qty), 0);
+            document.getElementById('cartCount').innerText = totalCount;
+        }
+
+        function directOrder(title, price, image) {
+            const buyNowItem = [{
+                title: title,
+                price: price,
+                image: image,
+                qty: 1
+            }];
+            try { localStorage.setItem('mushqCart', JSON.stringify(buyNowItem)); } catch(e){}
+            window.location.href = 'checkout.html';
+        }
+
+        function proceedToCheckout() {
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('mushqCart')) || []; } catch(e){}
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.product-card');
+
+            cards.forEach(card => {
+                const title = card.getAttribute('data-title') || '';
+                if (title.includes(query)) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+    </script>
+</body>
+</html>
