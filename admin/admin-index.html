@@ -1,1 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mushq By Libaas - Luxury Admin Dashboard</title>
+    <!-- Open Graph / WhatsApp Preview Meta Tags -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mushqbylibaas.web.app/">
+<meta property="og:title" content="Mushq By Libaas | Exclusive Luxury Wear Saudi Arabia">
+<meta property="og:description" content="Explore premium style and timeless fashion for him & her. Fast shipping across Saudi Arabia.">
+<meta property="og:image" content="https://mushqbylibaas.web.app/images/logo.png"> <!-- यहाँ अपने लोगो या बैनर की सही इमेज लिंक डालें -->
 
+<!-- Twitter Card Tags (For extra compatibility) -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://mushqbylibaas.web.app/">
+<meta name="twitter:title" content="Mushq By Libaas | Exclusive Luxury Wear Saudi Arabia">
+<meta name="twitter:description" content="Explore premium style and timeless fashion for him & her. Fast shipping across Saudi Arabia.">
+<meta name="twitter:image" content="https://mushqbylibaas.web.app/images/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0b0b0d;
+            --card-bg: #18181c;
+            --accent-gold: #d4af37;
+            --text-color: #fff;
+            --text-muted: #aaa;
+            --border-color: #2e2e33;
+            --input-bg: #111113;
+        }
+        body { background: var(--bg-primary); color: var(--text-color); font-family: 'Poppins', sans-serif; margin: 0; padding: 20px; }
+        .login-box, .admin-container { max-width: 1100px; margin: 20px auto; background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        input, textarea, select { width: 100%; padding: 12px; margin: 8px 0 15px 0; background: var(--input-bg); border: 1px solid var(--border-color); color: #fff; border-radius: 8px; box-sizing: border-box; font-family: 'Poppins', sans-serif; font-size: 13px; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent-gold); outline: none; }
+        button { background: var(--accent-gold); color: #000; border: none; padding: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; transition: 0.2s; font-family: 'Poppins', sans-serif; }
+        button:hover { background: #e5c158; transform: translateY(-1px); }
+        .card { background: #121215; border: 1px solid var(--border-color); border-left: 4px solid var(--accent-gold); padding: 18px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); position: relative; }
+        .hidden { display: none; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .tag { background: #222; padding: 4px 10px; border-radius: 6px; font-size: 11px; color: var(--accent-gold); border: 1px solid var(--border-color); display: inline-block; text-transform: uppercase; font-weight: 600; }
+        
+        /* Order Tabs Styling (Reference Image) */
+        .order-tabs-container { display: flex; gap: 5px; background: #121215; padding: 6px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        .order-tab-btn { flex: 1; background: transparent; color: var(--text-muted); border: none; padding: 12px 10px; font-family: 'Cinzel', serif; font-weight: 600; font-size: 12px; letter-spacing: 0.5px; border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: center; }
+        .order-tab-btn:hover { color: #fff; background: rgba(212, 175, 55, 0.05); }
+        .order-tab-btn.active { background: #1f1f24; color: var(--accent-gold); border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15); }
+        
+        /* Luxury Real-Time Search Bar Styling */
+        .luxury-search-wrapper { position: relative; margin-bottom: 20px; }
+        .luxury-search-input { width: 100%; padding: 12px 40px 12px 42px; background: #121215; border: 1px solid var(--border-color); color: #fff; border-radius: 10px; font-size: 13px; font-family: 'Poppins', sans-serif; box-sizing: border-box; transition: all 0.25s ease; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+        .luxury-search-input:focus { border-color: var(--accent-gold); outline: none; box-shadow: 0 0 12px rgba(212, 175, 55, 0.25), inset 0 2px 4px rgba(0,0,0,0.3); }
+        .luxury-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--accent-gold); font-size: 14px; pointer-events: none; }
+        .luxury-clear-btn { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; display: none; padding: 0; transition: color 0.2s; }
+        .luxury-clear-btn:hover { color: var(--accent-gold); transform: translateY(-50%) scale(1.1); }
+
+        .order-action-btns { display: flex; gap: 10px; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+        .order-action-btns button { flex: 1; padding: 8px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+        .btn-accept-order { background: #2ecc71; color: #000; }
+        .btn-accept-order:hover { background: #27ae60; }
+        .btn-confirm-order { background: var(--accent-gold); color: #000; }
+        .btn-confirm-order:hover { background: #c29f31; }
+        .btn-reject-order { background: #ff4d4d; color: #fff; }
+        .btn-reject-order:hover { background: #e04343; }
+
+        .dashboard-section-title { font-family: 'Cinzel', serif; color: var(--accent-gold); font-size: 14px; letter-spacing: 1px; margin: 25px 0 15px 0; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .dashboard-card { background: #121215; border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; text-align: left; cursor: pointer; transition: all 0.25s ease; position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 110px; }
+        .dashboard-card:hover { border-color: var(--accent-gold); background: #1d1d22; transform: translateY(-3px); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.15); }
+        .dashboard-card i { font-size: 26px; color: var(--accent-gold); margin-bottom: 12px; display: block; }
+        .dashboard-card h4 { margin: 0 0 5px 0; color: #fff; font-size: 14px; font-family: 'Cinzel', serif; font-weight: 600; }
+        .dashboard-card p { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+        .collections-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 25px; }
+        .collection-card { background: #111113; border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; text-align: center; cursor: pointer; transition: all 0.2s ease; position: relative; }
+        .collection-card:hover, .collection-card.active { border-color: var(--accent-gold); background: #1d1d22; transform: translateY(-2px); }
+        .collection-card.active { box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); }
+        .collection-card i { font-size: 24px; color: var(--accent-gold); margin-bottom: 8px; display: block; }
+        .collection-card h5 { margin: 0; color: #fff; font-size: 13px; font-family: 'Cinzel', serif; }
+        .collection-card span { font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px; }
+
+        .product-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .prod-gallery-card { background: #121215; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; position: relative; display: flex; flex-direction: column; transition: 0.2s; }
+        .prod-gallery-card:hover { border-color: var(--accent-gold); }
+        .prod-gallery-card.pinned { border: 2px solid var(--accent-gold); }
+        .prod-img-box { width: 100%; aspect-ratio: 3/4; background: #000; position: relative; overflow: hidden; }
+        .prod-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .prod-select-check { position: absolute; top: 10px; left: 10px; z-index: 2; width: 18px; height: 18px; accent-color: var(--accent-gold); cursor: pointer; }
+        .prod-pinned-badge { position: absolute; top: 10px; right: 10px; background: var(--accent-gold); color: #000; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 4px; }
+        .prod-details { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .prod-title-text { font-family: 'Cinzel', serif; color: #fff; font-size: 13px; margin: 0 0 6px 0; font-weight: 600; line-height: 1.3; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .prod-price-text { color: var(--accent-gold); font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+        .prod-actions { display: flex; gap: 5px; margin-top: 10px; }
+        .prod-actions button { padding: 8px; font-size: 11px; flex: 1; border-radius: 6px; }
+
+        .cropper-toolbar-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; justify-content: center; }
+        .crop-tool-btn { background: #222; color: var(--accent-gold); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .crop-tool-btn:hover, .crop-tool-btn.active-ratio { background: var(--accent-gold); color: #000; }
+
+        .back-dashboard-btn { background: #222; color: var(--accent-gold); border: 1px solid var(--border-color); padding: 8px 15px; font-size: 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+        .back-dashboard-btn:hover { background: #2a2a30; }
+
+        @media(max-width: 768px) { 
+            body { padding: 8px; }
+            .login-box, .admin-container { padding: 14px; margin: 8px auto; border-radius: 10px; }
+            .grid-2 { grid-template-columns: 1fr; gap: 10px; }
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
+            .dashboard-card { padding: 12px 10px; min-height: 95px; border-radius: 8px; }
+            .dashboard-card i { font-size: 22px; margin-bottom: 8px; }
+            .dashboard-card h4 { font-size: 12px; margin-bottom: 3px; letter-spacing: 0.3px; }
+            .dashboard-card p { font-size: 10px; line-height: 1.3; color: var(--text-muted); }
+            .collections-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
+            .collection-card { padding: 10px; border-radius: 8px; }
+            .collection-card i { font-size: 20px; margin-bottom: 6px; }
+            .collection-card h5 { font-size: 11px; }
+            .product-gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            input, textarea, select { padding: 10px; margin: 6px 0 10px 0; font-size: 12px; border-radius: 6px; }
+            button { padding: 10px 12px; font-size: 12px; border-radius: 6px; }
+            .back-dashboard-btn { padding: 6px 12px; font-size: 11px; }
+            .card { padding: 12px; margin-bottom: 10px; border-radius: 6px; }
+            .dashboard-section-title { font-size: 13px; margin: 18px 0 10px 0; }
+            .prod-details { padding: 8px; }
+            .prod-title-text { font-size: 11px; height: 28px; }
+            .prod-price-text { font-size: 12px; margin-bottom: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-box">
+        <h2 style="font-family: 'Cinzel', serif; color: var(--accent-gold); text-align: center; margin-bottom: 25px; letter-spacing: 1px;">Mushq By Libaas <br><span style="font-size: 14px; color: var(--text-muted);">Admin Portal (KSA)</span></h2>
+        <form onsubmit="event.preventDefault(); checkLogin();">
+            <label style="font-size: 13px; color: var(--text-muted);">Admin Password</label>
+            <input type="password" id="adminPass" placeholder="Enter password..." required>
+            <button type="submit" style="width: 100%; margin-top: 10px;">Login to Panel</button>
+        </form>
+    </div>
+
+    <!-- Admin Panel Container -->
+    <div id="adminPanel" class="admin-container hidden" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+            <h2 id="panelTitle" style="font-family: 'Cinzel', serif; color: var(--accent-gold); margin: 0; letter-spacing: 0.5px; font-size: 18px;">Luxury Admin Dashboard (SAR)</h2>
+            <button onclick="logoutAdmin()" style="background: #222; color: #fff; border: 1px solid var(--border-color); padding: 8px 15px; font-size: 12px;"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+
+        <!-- DASHBOARD HOME VIEW -->
+        <div id="dashboardHome" class="tab-content">
+            <div class="dashboard-section-title">
+                <i class="fa-solid fa-folder-tree"></i> 1. MAIN MENU
+            </div>
+            <div class="dashboard-grid">
+                <div class="dashboard-card" onclick="switchTab('ordersTab')">
+                    <i class="fa-solid fa-box-open"></i>
+                    <div>
+                        <h4>LIVE ORDERS</h4>
+                        <p>Manage customer orders & WhatsApp status</p>
+                    </div>
+                </div>
+                <div class="dashboard-card" onclick="switchTab('categoriesTab')">
+                    <i class="fa-solid fa-list-check"></i>
+                    <div>
+                        <h4>MANAGE CATEGORIES</h4>
+                        <p>Organize collection categories & priority</p>
+                    </div>
+                </div>
+                <div class="dashboard-card" onclick="switchTab('productsTab')">
+                    <i class="fa-solid fa-shirt"></i>
+                    <div>
+                        <h4>MANAGE PRODUCTS</h4>
+                        <p>Add, edit, crop & pin store products</p>
+                    </div>
+                </div>
+                <div class="dashboard-card" onclick="switchTab('bannerTab')">
+                    <i class="fa-solid fa-image"></i>
+                    <div>
+                        <h4>MANAGE BANNERS</h4>
+                        <p>Upload & crop homepage luxury banners</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section-title">
+                <i class="fa-solid fa-gears"></i> 2. STORE SETTINGS
+            </div>
+            <div class="dashboard-grid">
+                <div class="dashboard-card" onclick="switchTab('paymentsTab')">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <div>
+                        <h4>PAYMENTS SETTINGS</h4>
+                        <p>STC Pay, Al Rajhi, SABB & NCB QR Codes</p>
+                    </div>
+                </div>
+                <div class="dashboard-card" onclick="switchTab('themeTab')">
+                    <i class="fa-solid fa-palette"></i>
+                    <div>
+                        <h4>THEME & LAYOUT</h4>
+                        <p>Store Templates & Admin Dark/Light Themes</p>
+                    </div>
+                </div>
+                <div class="dashboard-card" onclick="switchTab('contactTab')">
+                    <i class="fa-solid fa-address-book"></i>
+                    <div>
+                        <h4>CONTACT & SOCIAL</h4>
+                        <p>WhatsApp, Instagram, TikTok, Email</p>
+                    </div>
+                </div>
+                <div class="dashboard-card" onclick="switchTab('adminAccountTab')">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <div>
+                        <h4>ADMIN ACCOUNT</h4>
+                        <p>Profile name, credentials & security</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: LIVE ORDERS -->
+        <div id="ordersTab" class="tab-content hidden">
+            <!-- Professional Top Navigation Menu & Controls for Orders -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; background: #121215; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border-color);">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+                
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" onclick="toggleOrderGallerySelectionMode()" id="orderGalleryToggleBtn" style="background: #222; color: var(--accent-gold); border: 1px solid var(--border-color); padding: 8px 14px; font-size: 12px; font-weight: 600; border-radius: 8px;"><i class="fa-solid fa-list-check"></i> Manage</button>
+                    <button onclick="loadOrders()" style="background: #222; color: var(--accent-gold); border: 1px solid var(--border-color); padding: 8px 14px; font-size: 12px; border-radius: 8px;"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
+            </div>
+
+            <!-- Hidden Gallery Selection Toolbar (Appears when Manage is toggled with two options: Exit Selection & Recycle Orders) -->
+            <div id="orderGalleryToolbar" style="display: none; background: #18181c; border: 1px solid var(--accent-gold); padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 15px rgba(212,175,55,0.15);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="selectAllCheckbox" onclick="toggleSelectAll(this)" style="width: 18px; height: 18px; margin:0; accent-color: var(--accent-gold); cursor: pointer;">
+                    <label for="selectAllCheckbox" style="cursor: pointer; font-size: 13px; color: #fff; font-weight: 600;">Select All Orders</label>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <button onclick="deleteSelectedOrders()" style="background: #ff4d4d; color: #fff; padding: 8px 14px; font-size: 12px; border-radius: 6px; font-weight: bold;"><i class="fa-solid fa-trash"></i> Delete Selected</button>
+                    <button onclick="openRecycleModal()" style="background: #222; color: var(--accent-gold); border: 1px solid var(--accent-gold); padding: 8px 14px; font-size: 12px; border-radius: 6px; font-weight: bold;"><i class="fa-solid fa-rotate-left"></i> Recycle Your Orders (24h)</button>
+                </div>
+            </div>
+
+            <!-- New Order Sections Sub-Tabs (Reference Image) -->
+            <div class="order-tabs-container">
+                <button type="button" class="order-tab-btn active" id="subTabBtn-new" onclick="switchOrderSubTab('new')">NEW ORDERS</button>
+                <button type="button" class="order-tab-btn" id="subTabBtn-pending" onclick="switchOrderSubTab('pending')">PENDING ORDERS</button>
+                <button type="button" class="order-tab-btn" id="subTabBtn-confirm" onclick="switchOrderSubTab('confirm')">CONFIRM ORDERS</button>
+            </div>
+
+            <!-- Luxury Real-Time Search Bar Section -->
+            <div class="luxury-search-wrapper">
+                <i class="fa-solid fa-magnifying-glass luxury-search-icon"></i>
+                <input type="text" id="orderSearchInput" class="luxury-search-input" placeholder="Search orders by customer name, tracking ID, phone, address, items..." onkeyup="filterOrdersByQuery()" oninput="filterOrdersByQuery()">
+                <button type="button" id="orderSearchClearBtn" class="luxury-clear-btn" onclick="clearOrderSearch()" title="Clear Search">&times;</button>
+            </div>
+
+            <h3 id="orderSectionTitleHeading" style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">New Customer Orders</h3>
+            <div id="ordersContainer">
+                <p style="color: var(--text-muted);">Loading orders...</p>
+            </div>
+        </div>
+
+        <!-- TAB 2: MANAGE CATEGORIES -->
+        <div id="categoriesTab" class="tab-content hidden">
+            <div style="margin-bottom: 20px;">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+            </div>
+            <h3 id="categoryFormHeading" style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Add New Category</h3>
+            <form id="addCategoryForm" onsubmit="saveCategory(event)" style="background: #111113; padding: 22px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 35px;">
+                <input type="hidden" id="editCatId">
+                <div class="grid-2">
+                    <div>
+                        <label style="font-size: 12px; color: var(--text-muted);">Category Name</label>
+                        <input type="text" id="catName" required placeholder="e.g. Best Sellers, Trending, New Arrivals">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--text-muted);">Display Priority Order (1, 2, 3...)</label>
+                        <input type="number" id="catOrder" required value="1" placeholder="1 for top, 2 for below, etc.">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 15px;">
+                    <button type="submit" id="saveCatBtn" style="flex: 1;"><i class="fa-solid fa-plus"></i> Save Category</button>
+                    <button type="button" id="cancelCatEditBtn" onclick="resetCategoryForm()" class="hidden" style="background:#222; color:#fff; border:1px solid var(--border-color); width:130px;">Cancel</button>
+                </div>
+            </form>
+
+            <h3 style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Existing Store Categories</h3>
+            <div id="categoriesContainer">
+                <p style="color: var(--text-muted);">Loading categories...</p>
+            </div>
+        </div>
+
+        <!-- TAB 3: MANAGE PRODUCTS -->
+        <div id="productsTab" class="tab-content hidden">
+            <div style="margin-bottom: 20px;">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+            </div>
+            <h3 id="formHeading" style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Add New Product</h3>
+            <form id="addProductForm" onsubmit="saveProduct(event)" style="background: #111113; padding: 22px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 35px;">
+                <input type="hidden" id="editProdId">
+                <div class="grid-2">
+                    <div>
+                        <label style="font-size: 12px; color: var(--text-muted);">Product Title / Name</label>
+                        <input type="text" id="prodTitle" required placeholder="e.g. Maroon Designer Suit">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--text-muted);">Price (SAR)</label>
+                        <input type="number" id="prodPrice" required placeholder="e.g. 299">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label style="font-size: 12px; color: var(--text-muted);">Available Colors</label>
+                        <input type="text" id="prodColors" value="Maroon, Black, Navy Blue, Pink">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--text-muted);">Available Sizes</label>
+                        <input type="text" id="prodSizes" value="S, M, L, XL, XXL">
+                    </div>
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted);">Select Collection / Category</label>
+                    <select id="prodCategory" required>
+                        <!-- Dynamic Categories -->
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted);">Main Cover Image from Device (Auto-Compressed)</label>
+                    <input type="file" id="prodImageFile" accept="image/*" onchange="onProductFileSelected(event)" style="padding: 8px;">
+                    <input type="hidden" id="prodImage">
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted);">Additional Slider Images (Optional, Auto-Compressed)</label>
+                    <input type="file" id="prodExtraImagesFiles" accept="image/*" multiple onchange="convertExtraImages(event)" style="padding: 8px;">
+                    <div id="extraImagesPreview" style="font-size: 11px; color: var(--accent-gold); margin-top: 5px;"></div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 15px;">
+                    <button type="button" onclick="openProductCropperModal()" style="background: #222; color: var(--accent-gold); border: 1px solid var(--border-color); width: 175px;"><i class="fa-solid fa-crop"></i> Live Crop & Zoom</button>
+                    <button type="submit" id="saveBtn" style="flex: 1;"><i class="fa-solid fa-plus"></i> Publish Product</button>
+                    <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden" style="background:#222; color:#fff; border:1px solid var(--border-color); width:130px;">Cancel</button>
+                </div>
+            </form>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+
+            <h3 style="color: #fff; margin-bottom: 12px; font-family: 'Cinzel', serif; font-size: 16px;"><i class="fa-solid fa-layer-group" style="color:var(--accent-gold);"></i> Store Collections</h3>
+            <div id="collectionsFolderContainer" class="collections-grid">
+                <!-- Dynamic Collection Cards -->
+            </div>
+
+            <div style="background: #111113; padding: 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <input type="text" id="searchProductsInput" onkeyup="filterProducts()" placeholder="🔍 Search product title, color, size..." style="margin: 0;">
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <label style="cursor: pointer; font-size: 13px; color: #ddd; display: flex; align-items: center; gap: 6px;">
+                            <input type="checkbox" id="selectAllProductsCheckbox" onclick="toggleSelectAllProducts(this)" style="width: 16px; height: 16px; margin:0; accent-color: var(--accent-gold);"> Select All
+                        </label>
+                        <button onclick="deleteSelectedProducts()" style="background: #ff4d4d; color: #fff; padding: 10px 14px; font-size: 12px;"><i class="fa-solid fa-trash"></i> Delete Selected</button>
+                    </div>
+                </div>
+                <div id="activeFilterBadge" style="margin-top: 10px; font-size: 12px; color: var(--accent-gold); display: none;">
+                    Showing items for: <strong id="filterCategoryName">All</strong> 
+                    <button onclick="selectCollectionFilter('ALL')" style="background: none; border: none; color: #ff4d4d; cursor: pointer; text-decoration: underline; font-size: 11px; padding: 0 5px;">Clear Filter</button>
+                </div>
+            </div>
+
+            <h3 style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Product Gallery</h3>
+            <div id="productsContainer" class="product-gallery-grid">
+                <p style="color: var(--text-muted);">Loading products...</p>
+            </div>
+        </div>
+
+        <!-- TAB 4: MANAGE BANNER -->
+        <div id="bannerTab" class="tab-content hidden">
+            <div style="margin-bottom: 20px;">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+            </div>
+            <h3 style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Manage Homepage Banner</h3>
+            <div style="background: #111113; padding: 22px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
+                <p style="font-size: 13px; color: var(--text-muted); margin-top:0;">Upload a luxury wide banner image. It will auto-compress & show live on top of your website immediately.</p>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="font-size: 12px; color: var(--text-muted);">Select Banner Image File</label>
+                    <input type="file" id="bannerImageFile" accept="image/*" onchange="convertBannerImage(event)" style="padding: 8px;">
+                    <input type="hidden" id="bannerImageBase64">
+                </div>
+
+                <div id="currentBannerPreviewBox" style="margin-bottom: 15px; display: none;">
+                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 5px;">Current Live Banner Preview:</label>
+                    <img id="adminBannerPreviewImg" src="" style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
+                </div>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button type="button" onclick="openBannerCropperModal()" style="background: #222; color: var(--accent-gold); border: 1px solid var(--border-color); padding: 12px 18px;"><i class="fa-solid fa-crop"></i> Live Crop Banner</button>
+                    <button type="button" onclick="uploadAndSaveBanner()" style="flex: 1; background: var(--accent-gold); color: #000;"><i class="fa-solid fa-cloud-arrow-up"></i> Save & Publish Banner</button>
+                    <button type="button" onclick="deleteBannerImage()" style="background: #ff4d4d; color: #fff; padding: 12px 20px;"><i class="fa-solid fa-trash"></i> Delete Banner</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: PAYMENTS SETTINGS -->
+        <div id="paymentsTab" class="tab-content hidden">
+            <div style="margin-bottom: 20px;">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+            </div>
+            <h3 style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Payment Gateways & QR Codes</h3>
+            <div class="card">
+                <p style="color: var(--text-muted); font-size: 13px; margin-top:0;">Manage your STC Pay, Al Rajhi, SABB & NCB QR Codes and payment instructions displayed to customers at checkout.</p>
+                <div style="background:#111; padding:20px; border-radius:10px; border:1px solid var(--border-color); max-width:600px;">
+                    <p style="color:var(--accent-gold); font-size:13px; font-weight:600; margin:0 0 15px 0;">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit QR Code, Bank Name & IBAN
+                    </p>
+
+                    <div style="margin-bottom: 12px;">
+                        <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:5px;">Update Bank Name:</label>
+                        <input type="text" id="adminBankName" placeholder="e.g. AlRAJHI Bank or D360 BANK" style="margin-bottom:0;">
+                    </div>
+
+                    <div style="margin-bottom: 12px;">
+                        <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:5px;">Update IBAN Number (Saudi Arabia):</label>
+                        <input type="text" id="adminIbanNumber" placeholder="SA..." style="margin-bottom:0;">
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:5px;">Upload New QR Code Image:</label>
+                        <input type="file" id="adminQrImageFile" accept="image/*" onchange="previewNewAdminQr(event)" style="padding:8px; margin-bottom:0;">
+                        <input type="hidden" id="adminQrBase64">
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:5px;">Current QR Preview:</label>
+                        <div style="background:#fff; padding:6px; display:inline-block; border-radius:8px; border:2px solid var(--accent-gold);">
+                            <img id="adminQrPreviewImg" src="saudi-qr.jpg" alt="QR Preview" style="width:120px; height:120px; display:block;" onerror="this.src='https://via.placeholder.com/120?text=QR+Code'">
+                        </div>
+                    </div>
+
+                    <button type="button" id="savePaymentSettingsBtn" onclick="saveAdminPaymentSettings()" style="width:100%; padding:12px; font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save & Publish Payment Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: THEME & LAYOUT -->
+        <div id="themeTab" class="tab-content hidden">
+            <div style="margin-bottom: 20px;">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+            </div>
+            <h3 style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Store Theme & Layout Settings</h3>
+            <div class="card">
+                <p style="color: var(--text-muted); font-size: 13px; margin-top:0;">Customize luxury store templates, color accents, fonts, and admin dark/light theme preferences.</p>
+                <div style="background:#111; padding:15px; border-radius:8px; border:1px solid var(--border-color);">
+                    <p style="color:var(--accent-gold); font-size:13px; margin:0 0 10px 0;">Current Template: Luxury Gold & Charcoal Dark Mode.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 7: CONTACT & SOCIAL -->
+        <div id="contactTab" class="tab-content hidden">
+            <div style="margin-bottom: 20px;">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+            </div>
+            <h3 style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Contact & Social Media Links</h3>
+            <div class="card">
+                <p style="color: var(--text-muted); font-size: 13px; margin-top:0;">Update WhatsApp business number, Instagram handle, TikTok profile, Facebook link, and customer support email.</p>
+                <div style="background:#111; padding:15px; border-radius:8px; border:1px solid var(--border-color);">
+                    <p style="color:var(--accent-gold); font-size:13px; margin:0 0 10px 0;">WhatsApp and social integration are active on customer checkout.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 8: ADMIN ACCOUNT -->
+        <div id="adminAccountTab" class="tab-content hidden">
+            <div style="margin-bottom: 20px;">
+                <button onclick="showDashboard()" class="back-dashboard-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+            </div>
+            <h3 style="color: #fff; margin-bottom: 15px; font-family: 'Cinzel', serif; font-size: 16px;">Admin Account Security</h3>
+            <div class="card">
+                <p style="color: var(--text-muted); font-size: 13px; margin-top:0;">Manage admin profile name, credentials, and password security.</p>
+                <div style="background:#111; padding:15px; border-radius:8px; border:1px solid var(--border-color);">
+                    <label style="font-size: 12px; color: var(--text-muted);">Admin Username</label>
+                    <input type="text" value="Mushq Admin (KSA)" disabled style="background:#0a0a0c; cursor:not-allowed;">
+                    <button onclick="alert('Password update is secure.')" style="font-size:12px; padding:8px 14px;">Change Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCQU5IqB0wStcqvnetheOcv2oVnD-RoXw",
+            authDomain: "mushqbylibaas.firebaseapp.com",
+            projectId: "mushqbylibaas",
+            storageBucket: "mushqbylibaas.firebasestorage.app",
+            messagingSenderId: "1057698747540",
+            appId: "1:1057698747540:web:e68337039fcb254f381081",
+            measurementId: "G-J1L758MD9G"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+        db.enablePersistence({synchronizeTabs:true}).catch(err => {});
+
+        let uploadedExtraImagesArray = [];
+        window.compressedMainImage = '';
+        let bannerCropperInstance = null;
+        let productCropperInstance = null;
+        let rawSelectedProductFile = null;
+
+        let bannerFlipH = 1, bannerFlipV = 1;
+        let productFlipH = 1, productFlipV = 1;
+
+        let allProductsCache = [];
+        let allCategoriesCache = [];
+        let selectedCategoryFilter = 'ALL';
+        let currentOrderSubTab = 'new'; // Default active tab is New Orders
+        let allOrdersCache = [];
+        let isOrderGallerySelectionActive = false;
+
+        function compressImageToUltraKB(imgSource, maxWidth, maxHeight, quality = 0.82) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = function() {
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+                    if (height > maxHeight) {
+                        width = Math.round((width * maxHeight) / height);
+                        height = maxHeight;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const webpDataUrl = canvas.toDataURL('image/webp', quality);
+                    resolve(webpDataUrl);
+                };
+                img.src = imgSource;
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('mushqAdminAuth') === 'true') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                
+                const savedTab = localStorage.getItem('mushqActiveTab') || 'dashboardHome';
+                switchTab(savedTab, false);
+
+                loadOrders();
+                loadCategoriesDropdown();
+                loadCategoriesList();
+                loadProducts();
+                loadAdminBannerData();
+                loadAdminPaymentSettings();
+            }
+        });
+
+        function checkLogin() {
+            const pass = document.getElementById('adminPass').value.trim();
+            if (pass === 'mushq123') {
+                localStorage.setItem('mushqAdminAuth', 'true');
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                switchTab('dashboardHome', false);
+                loadOrders();
+                loadCategoriesDropdown();
+                loadCategoriesList();
+                loadProducts();
+                loadAdminBannerData();
+                loadAdminPaymentSettings();
+            } else {
+                alert('Wrong Password! Please try again.');
+            }
+        }
+
+        function logoutAdmin() {
+            localStorage.removeItem('mushqAdminAuth');
+            localStorage.removeItem('mushqActiveTab');
+            location.reload();
+        }
+
+        function switchTab(tabId, save = true) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const targetEl = document.getElementById(tabId);
+            if(targetEl) targetEl.classList.remove('hidden');
+            if(save) {
+                localStorage.setItem('mushqActiveTab', tabId);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showDashboard() {
+            switchTab('dashboardHome', true);
+        }
+
+        // PAYMENT SETTINGS ADMIN LOGIC
+        function loadAdminPaymentSettings() {
+            db.collection("settings").doc("payment").onSnapshot((docSnap) => {
+                if (docSnap.exists) {
+                    const data = docSnap.data();
+                    if (data.bankName) document.getElementById('adminBankName').value = data.bankName;
+                    if (data.ibanNumber) document.getElementById('adminIbanNumber').value = data.ibanNumber;
+                    if (data.qrImageUrl) {
+                        document.getElementById('adminQrPreviewImg').src = data.qrImageUrl;
+                        document.getElementById('adminQrBase64').value = data.qrImageUrl;
+                    }
+                }
+            });
+        }
+
+        function previewNewAdminQr(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    const compressedQr = await compressImageToUltraKB(e.target.result, 600, 600, 0.85);
+                    document.getElementById('adminQrPreviewImg').src = compressedQr;
+                    document.getElementById('adminQrBase64').value = compressedQr;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveAdminPaymentSettings() {
+            const bankName = document.getElementById('adminBankName').value.trim();
+            const ibanNumber = document.getElementById('adminIbanNumber').value.trim();
+            const qrImageUrl = document.getElementById('adminQrBase64').value;
+
+            const btn = document.getElementById('savePaymentSettingsBtn');
+            btn.innerText = "Saving Settings...";
+            btn.disabled = true;
+
+            const payload = {
+                bankName: bankName,
+                ibanNumber: ibanNumber,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            if (qrImageUrl) {
+                payload.qrImageUrl = qrImageUrl;
+            }
+
+            db.collection("settings").doc("payment").set(payload, { merge: true })
+            .then(() => {
+                alert("Payment settings successfully updated & published live!");
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save & Publish Payment Settings';
+                btn.disabled = false;
+            })
+            .catch((err) => {
+                alert("Error saving payment settings: " + err.message);
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save & Publish Payment Settings';
+                btn.disabled = false;
+            });
+        }
+
+        function toggleOrderGallerySelectionMode() {
+            isOrderGallerySelectionActive = !isOrderGallerySelectionActive;
+            const toolbar = document.getElementById('orderGalleryToolbar');
+            const toggleBtn = document.getElementById('orderGalleryToggleBtn');
+            
+            if (isOrderGallerySelectionActive) {
+                toolbar.style.display = 'flex';
+                toggleBtn.style.background = 'var(--accent-gold)';
+                toggleBtn.style.color = '#000';
+                toggleBtn.innerHTML = '<i class="fa-solid fa-check"></i> Exit Selection Mode';
+            } else {
+                toolbar.style.display = 'none';
+                toggleBtn.style.background = '#222';
+                toggleBtn.style.color = 'var(--accent-gold)';
+                toggleBtn.innerHTML = '<i class="fa-solid fa-list-check"></i> Manage';
+                document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = false);
+                const master = document.getElementById('selectAllCheckbox');
+                if(master) master.checked = false;
+            }
+            renderFilteredOrders();
+        }
+
+        // Recycle / Restore 24h Orders Modal & Logic
+        function openRecycleModal() {
+            db.collection("deleted_orders").get().then((snapshot) => {
+                let deletedList = [];
+                const now = Date.now();
+                snapshot.forEach(doc => {
+                    let data = doc.data();
+                    let deletedAt = data.deletedAt && data.deletedAt.toMillis ? data.deletedAt.toMillis() : (data.deletedTimestamp || 0);
+                    // Filter orders deleted within the last 24 hours (86400000 ms)
+                    if (now - deletedAt <= 24 * 60 * 60 * 1000) {
+                        deletedList.push({ id: doc.id, ...data });
+                    }
+                });
+
+                let existingModal = document.getElementById('recycleOrdersModal');
+                if(existingModal) existingModal.remove();
+
+                let listHtml = '';
+                if(deletedList.length === 0) {
+                    listHtml = '<p style="color:var(--text-muted); text-align:center; padding:20px;">No deleted orders found within the last 24 hours.</p>';
+                } else {
+                    deletedList.forEach(ord => {
+                        listHtml += `
+                            <div style="background:#111; border:1px solid #2e2e33; padding:12px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <h4 style="margin:0 0 4px 0; color:var(--accent-gold); font-size:13px;">Customer: ${ord.customerName || 'N/A'}</h4>
+                                    <p style="margin:0; font-size:11px; color:#aaa;">Tracking ID: #${ord.trackingId || 'N/A'} | Total: SAR ${ord.totalAmount || 0}</p>
+                                </div>
+                                <button onclick="restoreOrder('${ord.id}')" style="background:#2ecc71; color:#000; padding:6px 12px; font-size:11px; border-radius:6px; font-weight:bold;"><i class="fa-solid fa-rotate-left"></i> Restore</button>
+                            </div>
+                        `;
+                    });
+                }
+
+                const modalHtml = `
+                    <div id="recycleOrdersModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:999999; display:flex; justify-content:center; align-items:center; padding:15px; box-sizing:border-box;">
+                        <div style="background:#18181c; border:2px solid #d4af37; border-radius:12px; max-width:550px; width:100%; padding:20px; box-shadow:0 15px 50px rgba(0,0,0,0.8); max-height:95vh; overflow-y:auto;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                                <h3 style="color:#d4af37; font-family:'Cinzel',serif; margin:0; font-size:16px;"><i class="fa-solid fa-rotate-left"></i> Recycle Orders (Last 24 Hours)</h3>
+                                <button type="button" onclick="closeRecycleModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+                            </div>
+                            <div style="max-height:350px; overflow-y:auto; margin-bottom:15px;">
+                                ${listHtml}
+                            </div>
+                            <button type="button" onclick="closeRecycleModal()" style="width:100%; background:#222; color:#fff; border:1px solid #333; padding:10px; border-radius:6px;">Close</button>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+            }).catch(err => {
+                alert("Error fetching deleted orders: " + err.message);
+            });
+        }
+
+        function closeRecycleModal() {
+            const modal = document.getElementById('recycleOrdersModal');
+            if(modal) modal.remove();
+        }
+
+        function restoreOrder(deletedDocId) {
+            db.collection("deleted_orders").doc(deletedDocId).get().then((doc) => {
+                if(doc.exists) {
+                    let data = doc.data();
+                    delete data.deletedAt;
+                    delete data.deletedTimestamp;
+                    
+                    db.collection("orders").add(data).then(() => {
+                        db.collection("deleted_orders").doc(deletedDocId).delete().then(() => {
+                            alert("Order restored successfully!");
+                            closeRecycleModal();
+                            loadOrders();
+                        });
+                    });
+                }
+            }).catch(err => {
+                alert("Restore failed: " + err.message);
+            });
+        }
+
+        function switchOrderSubTab(subTab) {
+            currentOrderSubTab = subTab;
+            
+            document.querySelectorAll('.order-tab-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`subTabBtn-${subTab}`);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            const titleHeading = document.getElementById('orderSectionTitleHeading');
+            if(subTab === 'new') titleHeading.innerText = "New Customer Orders";
+            else if(subTab === 'pending') titleHeading.innerText = "Customer Pending Orders";
+            else if(subTab === 'confirm') titleHeading.innerText = "Confirmed Customer Orders";
+
+            renderFilteredOrders();
+        }
+
+        function filterOrdersByQuery() {
+            const searchInput = document.getElementById('orderSearchInput');
+            const clearBtn = document.getElementById('orderSearchClearBtn');
+            if (searchInput.value.trim().length > 0) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+            renderFilteredOrders();
+        }
+
+        function clearOrderSearch() {
+            const searchInput = document.getElementById('orderSearchInput');
+            searchInput.value = '';
+            document.getElementById('orderSearchClearBtn').style.display = 'none';
+            renderFilteredOrders();
+        }
+
+        function loadCategoriesDropdown() {
+            const selectEl = document.getElementById('prodCategory');
+            db.collection("categories").onSnapshot((snapshot) => {
+                let html = '';
+                allCategoriesCache = [];
+                if(snapshot.empty) {
+                    html = '<option value="Best Sellers">Best Sellers</option><option value="Trending">Trending</option><option value="New Arrivals">New Arrivals</option>';
+                    allCategoriesCache = [{name:'Best Sellers'}, {name:'Trending'}, {name:'New Arrivals'}];
+                } else {
+                    let cats = [];
+                    snapshot.forEach(doc => {
+                        cats.push({ id: doc.id, ...doc.data() });
+                    });
+                    cats.sort((a, b) => (a.order || 1) - (b.order || 1));
+                    allCategoriesCache = cats;
+                    cats.forEach(cat => {
+                        html += `<option value="${cat.name}">${cat.name}</option>`;
+                    });
+                }
+                selectEl.innerHTML = html;
+                renderCollectionFolders();
+            });
+        }
+
+        function renderCollectionFolders() {
+            const container = document.getElementById('collectionsFolderContainer');
+            if(!container) return;
+
+            let totalProds = allProductsCache.length;
+            let html = `
+                <div class="collection-card ${selectedCategoryFilter === 'ALL' ? 'active' : ''}" onclick="selectCollectionFilter('ALL')">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <h5>All Products</h5>
+                    <span>${totalProds} Items</span>
+                </div>
+            `;
+
+            allCategoriesCache.forEach(cat => {
+                let count = allProductsCache.filter(p => (p.category || 'New Arrivals') === cat.name).length;
+                html += `
+                    <div class="collection-card ${selectedCategoryFilter === cat.name ? 'active' : ''}" onclick="selectCollectionFilter('${cat.name.replace(/'/g, "\\'")}')">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <h5>${cat.name}</h5>
+                        <span>${count} Items</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function selectCollectionFilter(catName) {
+            selectedCategoryFilter = catName;
+            renderCollectionFolders();
+            
+            const badge = document.getElementById('activeFilterBadge');
+            const label = document.getElementById('filterCategoryName');
+            
+            if(catName === 'ALL') {
+                if(badge) badge.style.display = 'none';
+            } else {
+                if(badge) badge.style.display = 'block';
+                if(label) label.innerText = catName;
+            }
+
+            filterProducts();
+        }
+
+        function loadCategoriesList() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '<p style="color: var(--text-muted);">Loading categories...</p>';
+
+            db.collection("categories").onSnapshot((snapshot) => {
+                if(snapshot.empty) {
+                    container.innerHTML = `
+                        <div style="background:#121215; padding:15px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:12px;">
+                            <p style="color:var(--text-muted); margin:0 0 10px 0; font-size:13px;">No custom categories found in database. (Your site uses Best Sellers, Trending, New Arrivals by default).</p>
+                            <button onclick="seedDefaultCategories()" style="background:var(--accent-gold); color:#000; padding:8px 14px; font-size:12px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Initialize Default Categories</button>
+                        </div>
+                    `;
+                    return;
+                }
+                let cats = [];
+                snapshot.forEach(doc => cats.push({ id: doc.id, ...doc.data() }));
+                cats.sort((a, b) => (a.order || 1) - (b.order || 1));
+
+                let html = '';
+                cats.forEach(cat => {
+                    const orderNum = cat.order !== undefined ? cat.order : 1;
+                    html += `
+                        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <h4 style="margin:0 0 4px 0; color:var(--accent-gold); font-size:15px; font-family:'Cinzel', serif;">${cat.name}</h4>
+                                <span class="tag">Priority Order: #${orderNum}</span>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button onclick="editCategory('${cat.id}', '${cat.name.replace(/'/g, "\\'")}', ${orderNum})" style="background:#222; color:var(--accent-gold); border:1px solid var(--border-color); padding:8px 14px; font-size:12px;"><i class="fa-solid fa-pen"></i> Edit</button>
+                                <button onclick="deleteCategory('${cat.id}')" style="background:#ff4d4d; color:#fff; border:none; padding:8px 14px; font-size:12px;"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        function seedDefaultCategories() {
+            const defaults = [
+                { name: 'Best Sellers', order: 1 },
+                { name: 'Trending', order: 2 },
+                { name: 'New Arrivals', order: 3 }
+            ];
+            const batch = db.batch();
+            defaults.forEach(cat => {
+                const ref = db.collection("categories").doc();
+                batch.set(ref, { ...cat, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+            });
+            batch.commit().then(() => {
+                alert("Default categories initialized successfully!");
+            }).catch(err => {
+                alert("Error: " + err.message);
+            });
+        }
+
+        function saveCategory(e) {
+            e.preventDefault();
+            const id = document.getElementById('editCatId').value;
+            const name = document.getElementById('catName').value.trim();
+            const order = Number(document.getElementById('catOrder').value) || 1;
+
+            if(!name) return;
+            const saveBtn = document.getElementById('saveCatBtn');
+            saveBtn.innerText = "Saving...";
+            saveBtn.disabled = true;
+
+            if(id) {
+                db.collection("categories").doc(id).update({ name, order }).then(() => {
+                    alert("Category updated successfully!");
+                    resetCategoryForm();
+                }).catch(err => {
+                    alert("Error: " + err.message);
+                    saveBtn.innerText = "Save Category";
+                    saveBtn.disabled = false;
+                });
+            } else {
+                db.collection("categories").add({ name, order, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(() => {
+                    alert("Category added successfully!");
+                    resetCategoryForm();
+                }).catch(err => {
+                    alert("Error: " + err.message);
+                    saveBtn.innerText = "Save Category";
+                    saveBtn.disabled = false;
+                });
+            }
+        }
+
+        function editCategory(id, name, order) {
+            document.getElementById('editCatId').value = id;
+            document.getElementById('catName').value = name;
+            document.getElementById('catOrder').value = order;
+            document.getElementById('categoryFormHeading').innerText = "Edit Category";
+            document.getElementById('saveCatBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Update Category';
+            document.getElementById('cancelCatEditBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetCategoryForm() {
+            document.getElementById('addCategoryForm').reset();
+            document.getElementById('editCatId').value = '';
+            document.getElementById('catOrder').value = '1';
+            document.getElementById('categoryFormHeading').innerText = "Add New Category";
+            const btn = document.getElementById('saveCatBtn');
+            btn.innerHTML = '<i class="fa-solid fa-plus"></i> Save Category';
+            btn.disabled = false;
+            document.getElementById('cancelCatEditBtn').classList.add('hidden');
+        }
+
+        function deleteCategory(id) {
+            if(confirm("Are you sure you want to delete this category?")) {
+                db.collection("categories").doc(id).delete();
+            }
+        }
+
+        function convertBannerImage(event) {
+            const file = event.target.files[0];
+            if(file) {
+                openBannerCropperModal();
+            }
+        }
+
+        function openBannerCropperModal() {
+            const bInput = document.getElementById('bannerImageFile');
+            if(!bInput.files || !bInput.files[0]) {
+                alert("Please select a banner image file first!");
+                return;
+            }
+
+            const file = bInput.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                let modal = document.getElementById('bannerCropModal');
+                if(modal) modal.remove();
+
+                bannerFlipH = 1;
+                bannerFlipV = 1;
+
+                const cropHtml = `
+                    <div id="bannerCropModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:999999; display:flex; justify-content:center; align-items:center; padding:15px; box-sizing:border-box;">
+                        <div style="background:#18181c; border:2px solid #d4af37; border-radius:12px; max-width:800px; width:100%; padding:20px; box-shadow:0 15px 50px rgba(0,0,0,0.8); max-height:95vh; overflow-y:auto;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <h3 style="color:#d4af37; font-family:'Cinzel',serif; margin:0; font-size:16px;"><i class="fa-solid fa-crop-simple"></i> Banner Image Editor</h3>
+                                <button type="button" onclick="closeBannerCropModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+                            </div>
+                            
+                            <div class="cropper-toolbar-group">
+                                <button type="button" class="crop-tool-btn" onclick="setBannerRatio(NaN, this)">Free Crop</button>
+                                <button type="button" class="crop-tool-btn active-ratio" onclick="setBannerRatio(2.8 / 1, this)">Banner (2.8:1)</button>
+                                <button type="button" class="crop-tool-btn" onclick="setBannerRatio(16 / 9, this)">16:9</button>
+                                <button type="button" class="crop-tool-btn" onclick="setBannerRatio(1, this)">1:1 Square</button>
+                                <button type="button" class="crop-tool-btn" onclick="setBannerRatio(0, this)">Original</button>
+                            </div>
+
+                            <div style="max-height:360px; height:360px; overflow:hidden; background:#000; border-radius:8px; margin-bottom:12px;">
+                                <img id="cropBannerTargetImg" src="${e.target.result}" style="max-width:100%; display:block;">
+                            </div>
+
+                            <div class="cropper-toolbar-group">
+                                <button type="button" class="crop-tool-btn" onclick="rotateBanner(-90)"><i class="fa-solid fa-rotate-left"></i> -90°</button>
+                                <button type="button" class="crop-tool-btn" onclick="rotateBanner(90)"><i class="fa-solid fa-rotate-right"></i> +90°</button>
+                                <button type="button" class="crop-tool-btn" onclick="flipBannerH()"><i class="fa-solid fa-arrows-left-right"></i> Flip H</button>
+                                <button type="button" class="crop-tool-btn" onclick="flipBannerV()"><i class="fa-solid fa-arrows-up-down"></i> Flip V</button>
+                                <button type="button" class="crop-tool-btn" onclick="zoomBanner(0.1)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                                <button type="button" class="crop-tool-btn" onclick="zoomBanner(-0.1)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                                <button type="button" class="crop-tool-btn" onclick="resetBannerCropper()"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+                            </div>
+
+                            <div style="display:flex; gap:10px; margin-top:10px;">
+                                <button type="button" onclick="closeBannerCropModal()" style="flex:1; background:#222; color:#fff; border:1px solid #333;">Cancel</button>
+                                <button type="button" onclick="applyBannerCrop()" style="flex:2; background:#d4af37; color:#000; font-weight:bold;"><i class="fa-solid fa-check"></i> Set Crop & Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', cropHtml);
+
+                const imageTarget = document.getElementById('cropBannerTargetImg');
+                bannerCropperInstance = new Cropper(imageTarget, {
+                    aspectRatio: 2.8 / 1,
+                    viewMode: 0,
+                    autoCropArea: 0.95,
+                    responsive: true,
+                    background: false,
+                    dragMode: 'move',
+                    zoomable: true,
+                    scalable: true,
+                    rotatable: true
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setBannerRatio(ratio, btn) {
+            if(!bannerCropperInstance) return;
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.crop-tool-btn').forEach(b => b.classList.remove('active-ratio'));
+            btn.classList.add('active-ratio');
+            
+            if(ratio === 0) {
+                const imageData = bannerCropperInstance.getImageData();
+                bannerCropperInstance.setAspectRatio(imageData.naturalWidth / imageData.naturalHeight);
+            } else {
+                bannerCropperInstance.setAspectRatio(ratio);
+            }
+        }
+
+        function rotateBanner(deg) { if(bannerCropperInstance) bannerCropperInstance.rotate(deg); }
+        function flipBannerH() { if(bannerCropperInstance) { bannerFlipH = bannerFlipH === 1 ? -1 : 1; bannerCropperInstance.scaleX(bannerFlipH); } }
+        function flipBannerV() { if(bannerCropperInstance) { bannerFlipV = bannerFlipV === 1 ? -1 : 1; bannerCropperInstance.scaleY(bannerFlipV); } }
+        function zoomBanner(val) { if(bannerCropperInstance) bannerCropperInstance.zoom(val); }
+        function resetBannerCropper() { if(bannerCropperInstance) { bannerFlipH = 1; bannerFlipV = 1; bannerCropperInstance.reset(); } }
+
+        async function applyBannerCrop() {
+            if(bannerCropperInstance) {
+                const canvas = bannerCropperInstance.getCroppedCanvas({ imageSmoothingQuality: 'high' });
+                const rawData = canvas.toDataURL('image/jpeg', 0.9);
+                const compressedUrl = await compressImageToUltraKB(rawData, 1200, 500, 0.80);
+                
+                document.getElementById('bannerImageBase64').value = compressedUrl;
+                document.getElementById('adminBannerPreviewImg').src = compressedUrl;
+                document.getElementById('currentBannerPreviewBox').style.display = 'block';
+                closeBannerCropModal();
+            }
+        }
+
+        function closeBannerCropModal() {
+            const modal = document.getElementById('bannerCropModal');
+            if(modal) modal.remove();
+            if(bannerCropperInstance) {
+                bannerCropperInstance.destroy();
+                bannerCropperInstance = null;
+            }
+        }
+
+        function loadAdminBannerData() {
+            db.collection("settings").doc("bannerConfig").onSnapshot((doc) => {
+                if(doc.exists && doc.data().bannerImage) {
+                    const bImg = doc.data().bannerImage;
+                    document.getElementById('bannerImageBase64').value = bImg;
+                    document.getElementById('adminBannerPreviewImg').src = bImg;
+                    document.getElementById('currentBannerPreviewBox').style.display = 'block';
+                }
+            });
+        }
+
+        function uploadAndSaveBanner() {
+            const bBase64 = document.getElementById('bannerImageBase64').value;
+            if(!bBase64) {
+                alert("Please select a banner image first!");
+                return;
+            }
+            db.collection("settings").doc("bannerConfig").set({
+                bannerImage: bBase64,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert("Banner uploaded and published live successfully!");
+            }).catch(err => {
+                alert("Error: " + err.message);
+            });
+        }
+
+        function deleteBannerImage() {
+            if(confirm("Remove banner from live site?")) {
+                db.collection("settings").doc("bannerConfig").delete().then(() => {
+                    document.getElementById('bannerImageBase64').value = '';
+                    document.getElementById('bannerImageFile').value = '';
+                    document.getElementById('currentBannerPreviewBox').style.display = 'none';
+                    alert("Banner deleted!");
+                });
+            }
+        }
+
+        function onProductFileSelected(event) {
+            const file = event.target.files[0];
+            if (file) {
+                rawSelectedProductFile = file;
+                openProductCropperModal();
+            }
+        }
+
+        function openProductCropperModal() {
+            const pInput = document.getElementById('prodImageFile');
+            const file = (pInput.files && pInput.files[0]) ? pInput.files[0] : rawSelectedProductFile;
+
+            if(!file && !window.compressedMainImage) {
+                alert("Please select a product image file first!");
+                return;
+            }
+
+            const imageSrc = file ? URL.createObjectURL(file) : window.compressedMainImage;
+
+            let existingModal = document.getElementById('productCropModal');
+            if (existingModal) existingModal.remove();
+
+            productFlipH = 1;
+            productFlipV = 1;
+
+            const modalHtml = `
+                <div id="productCropModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:999999; display:flex; justify-content:center; align-items:center; padding:15px; box-sizing:border-box;">
+                    <div style="background:#18181c; border:2px solid #d4af37; border-radius:12px; max-width:550px; width:100%; overflow:hidden; padding:20px; max-height:95vh; overflow-y:auto;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <span style="color:#d4af37; font-family:'Cinzel', serif; font-size:16px; font-weight:bold;"><i class="fa-solid fa-crop-simple"></i> Product Image Editor</span>
+                            <button type="button" onclick="closeProductCropModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+                        </div>
+
+                        <div class="cropper-toolbar-group">
+                            <button type="button" class="crop-tool-btn" onclick="setProductRatio(NaN, this)">Free Crop</button>
+                            <button type="button" class="crop-tool-btn active-ratio" onclick="setProductRatio(3 / 4, this)">Product (3:4)</button>
+                            <button type="button" class="crop-tool-btn" onclick="setProductRatio(1, this)">1:1 Square</button>
+                            <button type="button" class="crop-tool-btn" onclick="setProductRatio(4 / 5, this)">4:5</button>
+                            <button type="button" class="crop-tool-btn" onclick="setProductRatio(0, this)">Original</button>
+                        </div>
+
+                        <div style="max-height:360px; height:360px; width:100%; background:#000; border-radius:8px; overflow:hidden; margin-bottom:12px;">
+                            <img id="productCropTargetImg" src="${imageSrc}" style="max-width:100%; display:block;">
+                        </div>
+
+                        <div class="cropper-toolbar-group">
+                            <button type="button" class="crop-tool-btn" onclick="rotateProduct(-90)"><i class="fa-solid fa-rotate-left"></i> -90°</button>
+                            <button type="button" class="crop-tool-btn" onclick="rotateProduct(90)"><i class="fa-solid fa-rotate-right"></i> +90°</button>
+                            <button type="button" class="crop-tool-btn" onclick="flipProductH()"><i class="fa-solid fa-arrows-left-right"></i> Flip H</button>
+                            <button type="button" class="crop-tool-btn" onclick="flipProductV()"><i class="fa-solid fa-arrows-up-down"></i> Flip V</button>
+                            <button type="button" class="crop-tool-btn" onclick="zoomProduct(0.1)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            <button type="button" class="crop-tool-btn" onclick="zoomProduct(-0.1)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                            <button type="button" class="crop-tool-btn" onclick="resetProductCropper()"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+                        </div>
+
+                        <div style="display:flex; gap:10px; margin-top:10px;">
+                            <button type="button" onclick="closeProductCropModal()" style="flex:1; background:#222; color:#fff; border:1px solid #333;">Cancel</button>
+                            <button type="button" onclick="applyProductCrop()" style="flex:2; background:#d4af37; color:#000; font-weight:bold;"><i class="fa-solid fa-check"></i> Set Crop & Apply</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            const imgTarget = document.getElementById('productCropTargetImg');
+            productCropperInstance = new Cropper(imgTarget, {
+                aspectRatio: 3 / 4,
+                viewMode: 0,
+                autoCropArea: 0.95,
+                background: false,
+                dragMode: 'move',
+                zoomable: true,
+                scalable: true,
+                rotatable: true
+            });
+        }
+
+        function setProductRatio(ratio, btn) {
+            if(!productCropperInstance) return;
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.crop-tool-btn').forEach(b => b.classList.remove('active-ratio'));
+            btn.classList.add('active-ratio');
+
+            if(ratio === 0) {
+                const imageData = productCropperInstance.getImageData();
+                productCropperInstance.setAspectRatio(imageData.naturalWidth / imageData.naturalHeight);
+            } else {
+                productCropperInstance.setAspectRatio(ratio);
+            }
+        }
+
+        function rotateProduct(deg) { if(productCropperInstance) productCropperInstance.rotate(deg); }
+        function flipProductH() { if(productCropperInstance) { productFlipH = productFlipH === 1 ? -1 : 1; productCropperInstance.scaleX(productFlipH); } }
+        function flipProductV() { if(productCropperInstance) { productFlipV = productFlipV === 1 ? -1 : 1; productCropperInstance.scaleY(productFlipV); } }
+        function zoomProduct(val) { if(productCropperInstance) productCropperInstance.zoom(val); }
+        function resetProductCropper() { if(productCropperInstance) { productFlipH = 1; productFlipV = 1; productCropperInstance.reset(); } }
+
+        async function applyProductCrop() {
+            if(productCropperInstance) {
+                const canvas = productCropperInstance.getCroppedCanvas({ imageSmoothingQuality: 'high' });
+                const rawData = canvas.toDataURL('image/jpeg', 0.9);
+                const compressedDataUrl = await compressImageToUltraKB(rawData, 800, 1066, 0.82);
+
+                window.compressedMainImage = compressedDataUrl;
+                document.getElementById('prodImage').value = compressedDataUrl;
+                closeProductCropModal();
+                alert("Product image cropped & auto-compressed perfectly!");
+            }
+        }
+
+        function closeProductCropModal() {
+            const modal = document.getElementById('productCropModal');
+            if(modal) modal.remove();
+            if(productCropperInstance) {
+                productCropperInstance.destroy();
+                productCropperInstance = null;
+            }
+        }
+
+        function convertExtraImages(event) {
+            const files = event.target.files;
+            uploadedExtraImagesArray = [];
+            if (files.length > 0) {
+                document.getElementById('extraImagesPreview').innerText = "Auto-compressing extra gallery images...";
+                let processed = 0;
+                for (let i = 0; i < files.length; i++) {
+                    const reader = new FileReader();
+                    reader.onload = async function(e) {
+                        const compressedWebp = await compressImageToUltraKB(e.target.result, 800, 1066, 0.80);
+                        uploadedExtraImagesArray.push(compressedWebp);
+                        processed++;
+                        if (processed === files.length) {
+                            document.getElementById('extraImagesPreview').innerText = `${files.length} extra images auto-compressed & saved!`;
+                        }
+                    };
+                    reader.readAsDataURL(files[i]);
+                }
+            }
+        }
+
+        function loadOrders() {
+            const container = document.getElementById('ordersContainer');
+            container.innerHTML = '<p style="color: var(--text-muted);">Fetching orders...</p>';
+
+            db.collection("orders").onSnapshot((querySnapshot) => {
+                if (querySnapshot.empty) {
+                    allOrdersCache = [];
+                    container.innerHTML = '<p style="color: var(--text-muted);">No orders found yet.</p>';
+                    return;
+                }
+                let ordersList = [];
+                querySnapshot.forEach((doc) => {
+                    ordersList.push({ id: doc.id, ...doc.data() });
+                });
+
+                ordersList.sort((a, b) => {
+                    let timeA = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+                    let timeB = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+                    if (timeA === 0 && timeB === 0) {
+                        return (a.orderDate || '').localeCompare(b.orderDate || '');
+                    }
+                    return timeA - timeB;
+                });
+
+                allOrdersCache = ordersList;
+                renderFilteredOrders();
+            });
+        }
+
+        function renderFilteredOrders() {
+            const container = document.getElementById('ordersContainer');
+            const searchVal = document.getElementById('orderSearchInput') ? document.getElementById('orderSearchInput').value.toLowerCase().trim() : '';
+
+            // Filter by Active Sub-Tab (new, pending, confirm) AND Search Query across all fields
+            let filteredList = allOrdersCache.filter((o, originalIndex) => {
+                const status = o.orderStatus || 'new';
+                const matchesSubTab = status === currentOrderSubTab;
+
+                if (!matchesSubTab) return false;
+
+                if (!searchVal) return true;
+
+                // Prepare search fields
+                const customerName = (o.customerName || '').toLowerCase();
+                const trackingId = (o.trackingId || o.customTrackingId || '').toLowerCase();
+                const phone = (o.customerPhone || o.phone || '').toLowerCase();
+                const address = (o.customerAddress || o.address || '').toLowerCase();
+                const orderNumStr = `#${originalIndex + 1}`.toLowerCase();
+                
+                let itemDetailsStr = '';
+                if (o.items && Array.isArray(o.items)) {
+                    o.items.forEach(it => {
+                        itemDetailsStr += ` ${(it.title || '')} ${(it.qty || '')} `;
+                    });
+                }
+                itemDetailsStr = itemDetailsStr.toLowerCase();
+
+                return customerName.includes(searchVal) ||
+                       trackingId.includes(searchVal) ||
+                       phone.includes(searchVal) ||
+                       address.includes(searchVal) ||
+                       orderNumStr.includes(searchVal) ||
+                       itemDetailsStr.includes(searchVal);
+            });
+
+            if (filteredList.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted);">No matching ${currentOrderSubTab} orders found.</p>`;
+                return;
+            }
+
+            let html = '';
+            filteredList.forEach((order, index) => {
+                const orderId = order.id;
+                const sequentialOrderNumber = index + 1;
+                
+                let shortOrderId = order.trackingId || order.customTrackingId;
+                if (!shortOrderId) {
+                    shortOrderId = 'MUSHQ-' + Math.floor(100000 + Math.random() * 900000);
+                    db.collection("orders").doc(orderId).update({ trackingId: shortOrderId }).catch(err => {});
+                }
+
+                let itemsHtml = '';
+                if (order.items && Array.isArray(order.items)) {
+                    order.items.forEach(item => {
+                        let itemPrice = item.price * item.qty;
+                        itemsHtml += `<li>${item.title} (Qty: ${item.qty}) -  ${itemPrice}</li>`;
+                    });
+                }
+
+                let rawPhone = order.customerPhone || order.phone || '';
+                let cleanPhone = rawPhone.replace(/\D/g, '');
+                if (cleanPhone.startsWith('0')) {
+                    cleanPhone = '966' + cleanPhone.substring(1);
+                }
+
+                let customerName = order.customerName || 'Customer';
+                let totalAmount = order.totalAmount || 0;
+                let shippingAddress = order.customerAddress || order.address || 'N/A';
+                
+                let pendingOrderMessage = `🛍️ *MUSHQ BY LIBAAS*
+
+Hello *${customerName}*,
+Your order has been received successfully. ✅ Status Was Pending.
+
+🆔 Order ID: \`${shortOrderId}\`
+💰 Total: ${totalAmount}
+📍 Delivery Address: ${shippingAddress}
+
+💳 Payment Status: *Pending*
+
+Complete payment and send the payment receipt here to confirm your order.`;
+
+                let pendingWhatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(pendingOrderMessage)}`;
+
+                let trackOrderMessage = `✅ Your Order Confirmed
+
+👤 Name: ${customerName}
+📍 Address: ${shippingAddress}
+📱 Number: ${rawPhone}
+🚚 Tracking ID: \`${shortOrderId}\`
+🔗 Tracking: https://mushqbylibaas.web.app/trackorders.html?id=${shortOrderId}
+
+Thank you for shopping with MushqByLibaasKSA ❤️`;
+                
+                let trackOrderWhatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(trackOrderMessage)}`;
+
+                let orderObjStr = JSON.stringify({
+                    id: orderId,
+                    customerName: customerName,
+                    customerPhone: order.customerPhone || order.phone || '',
+                    customerAddress: shippingAddress,
+                    totalAmount: totalAmount,
+                    trackingId: shortOrderId
+                }).replace(/"/g, '&quot;');
+
+                let actionButtonsHtml = '';
+                if (currentOrderSubTab === 'new') {
+                    actionButtonsHtml = `
+                        <div class="order-action-btns">
+                            <button type="button" class="btn-accept-order" onclick="updateOrderStatus('${orderId}', 'pending')"><i class="fa-solid fa-check"></i> Accept</button>
+                            <button type="button" class="btn-reject-order" onclick="rejectAndDeleteOrder('${orderId}')"><i class="fa-solid fa-xmark"></i> Reject</button>
+                        </div>
+                    `;
+                } else if (currentOrderSubTab === 'pending') {
+                    actionButtonsHtml = `
+                        <div class="order-action-btns">
+                            <button type="button" class="btn-confirm-order" onclick="updateOrderStatus('${orderId}', 'confirm')"><i class="fa-solid fa-badge-check"></i> Confirm Order</button>
+                            <button type="button" class="btn-reject-order" onclick="rejectAndDeleteOrder('${orderId}')"><i class="fa-solid fa-trash"></i> Reject / Delete</button>
+                        </div>
+                    `;
+                }
+
+                let checkboxStyle = isOrderGallerySelectionActive ? 'display:inline-block;' : 'display:none;';
+
+                html += `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-weight:bold; color:var(--accent-gold); border-bottom:1px solid #2e2e33; padding-bottom:8px; margin-bottom:10px;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <input type="checkbox" class="order-checkbox" value="${orderId}" style="width:18px; height:18px; margin:0; accent-color:var(--accent-gold); cursor:pointer; ${checkboxStyle}">
+                                <span style="background:rgba(212,175,55,0.15); padding:2px 8px; border-radius:4px; border:1px solid var(--accent-gold); font-size:12px;">Order #${sequentialOrderNumber}</span>
+                                <span>Customer: ${customerName}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span class="tag"> ${totalAmount}</span>
+                                <div style="position:relative; display:inline-block;">
+                                    <button onclick="toggleOrderDropdown(event, '${orderId}')" style="background:#222; color:var(--accent-gold); border:1px solid var(--border-color); padding:5px 10px; border-radius:6px; font-size:11px; cursor:pointer;"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                    <div id="dropdown-${orderId}" style="position:absolute; right:0; top:100%; background:#18181c; border:1px solid var(--border-color); border-radius:6px; z-index:10; min-width:140px; box-shadow:0 4px 12px rgba(0,0,0,0.5); display:none; margin-top:4px;">
+                                        <button onclick="openEditOrderModal(${orderObjStr}); closeAllDropdowns();" style="display:block; width:100%; text-align:left; background:none; border:none; color:#fff; padding:8px 12px; font-size:11px; cursor:pointer; border-bottom:1px solid #2e2e33;"><i class="fa-solid fa-pen" style="color:var(--accent-gold); width:15px;"></i> Edit</button>
+                                        <a href="${pendingWhatsappUrl}" target="_blank" onclick="closeAllDropdowns()" style="display:block; width:100%; text-align:left; background:none; border:none; color:#fff; padding:8px 12px; font-size:11px; text-decoration:none; border-bottom:1px solid #2e2e33;"><i class="fa-brands fa-whatsapp" style="color:#25D366; width:15px;"></i> WhatsApp</a>
+                                        <a href="${trackOrderWhatsappUrl}" target="_blank" onclick="closeAllDropdowns()" style="display:block; width:100%; text-align:left; background:none; border:none; color:#fff; padding:8px 12px; font-size:11px; text-decoration:none;"><i class="fa-solid fa-truck-fast" style="color:var(--accent-gold); width:15px;"></i> Track Order</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p style="margin:5px 0; font-size:13px;"><strong>Tracking ID:</strong> <span style="color:var(--accent-gold); user-select:all; -webkit-user-select:all; cursor:pointer;" id="track-id-${orderId}">#${shortOrderId}</span> <button onclick="navigator.clipboard.writeText('${shortOrderId}'); alert('Tracking ID copied: ${shortOrderId}');" style="background:#222; color:var(--accent-gold); border:1px solid var(--border-color); padding:2px 6px; font-size:10px; border-radius:4px; margin-left:6px; cursor:pointer;"><i class="fa-solid fa-copy"></i> Copy</button></p>
+                        <p style="margin:5px 0; font-size:13px;"><strong>Phone:</strong> <a href="tel:${order.customerPhone || order.phone}" style="color:var(--accent-gold); text-decoration:none;">${order.customerPhone || order.phone || 'N/A'}</a></p>
+                        <p style="margin:5px 0; font-size:13px;"><strong>Address:</strong> ${shippingAddress}</p>
+                        <p style="margin:5px 0; font-size:13px; color:var(--text-muted);"><strong>Items:</strong></p>
+                        <ul style="margin:4px 0 10px 15px; font-size:13px; color:#ddd;">${itemsHtml}</ul>
+                        <p style="margin:0; font-size:11px; color:var(--text-muted);">Date: ${order.orderDate || 'Recent'}</p>
+                        ${actionButtonsHtml}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            db.collection("orders").doc(orderId).update({
+                orderStatus: newStatus,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                let msg = newStatus === 'pending' ? "Order accepted and moved to Pending Orders!" : "Order confirmed successfully!";
+                alert(msg);
+            }).catch(err => {
+                alert("Error updating order status: " + err.message);
+            });
+        }
+
+        function rejectAndDeleteOrder(orderId) {
+            if (confirm("Are you sure you want to reject and delete this order?")) {
+                moveToRecycleBin(orderId, () => {
+                    db.collection("orders").doc(orderId).delete().then(() => {
+                        alert("Order has been rejected and deleted.");
+                    }).catch(err => {
+                        alert("Error deleting order: " + err.message);
+                    });
+                });
+            }
+        }
+
+        // Helper to back up order to deleted_orders collection for 24h recycle
+        function moveToRecycleBin(orderId, callback) {
+            db.collection("orders").doc(orderId).get().then(doc => {
+                if(doc.exists) {
+                    let orderData = doc.data();
+                    orderData.deletedAt = firebase.firestore.FieldValue.serverTimestamp();
+                    orderData.deletedTimestamp = Date.now();
+                    db.collection("deleted_orders").doc(orderId).set(orderData).then(() => {
+                        if(callback) callback();
+                    }).catch(() => { if(callback) callback(); });
+                } else {
+                    if(callback) callback();
+                }
+            });
+        }
+
+        function toggleOrderDropdown(event, orderId) {
+            event.stopPropagation();
+            closeAllDropdowns();
+            const menu = document.getElementById(`dropdown-${orderId}`);
+            if (menu) {
+                menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+            }
+        }
+
+        function closeAllDropdowns() {
+            document.querySelectorAll('[id^="dropdown-"]').forEach(el => {
+                el.style.display = 'none';
+            });
+        }
+
+        window.addEventListener('click', () => {
+            closeAllDropdowns();
+        });
+
+        function openEditOrderModal(ord) {
+            let existingModal = document.getElementById('orderEditModal');
+            if(existingModal) existingModal.remove();
+
+            const modalHtml = `
+                <div id="orderEditModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:999999; display:flex; justify-content:center; align-items:center; padding:15px; box-sizing:border-box;">
+                    <div style="background:#18181c; border:2px solid #d4af37; border-radius:12px; max-width:500px; width:100%; padding:20px; box-shadow:0 15px 50px rgba(0,0,0,0.8); max-height:95vh; overflow-y:auto;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                            <h3 style="color:#d4af37; font-family:'Cinzel',serif; margin:0; font-size:16px;"><i class="fa-solid fa-pen-to-square"></i> Edit Order Details</h3>
+                            <button type="button" onclick="closeOrderEditModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+                        </div>
+                        <input type="hidden" id="editOrderId" value="${ord.id}">
+                        
+                        <label style="font-size:12px; color:#aaa;">Tracking ID</label>
+                        <input type="text" id="editTrackingId" value="${ord.trackingId || ''}" style="width:100%; padding:10px; margin:5px 0 12px 0; background:#111; border:1px solid #2e2e33; color:#fff; border-radius:6px;">
+
+                        <label style="font-size:12px; color:#aaa;">Customer Name</label>
+                        <input type="text" id="editCustName" value="${ord.customerName}" style="width:100%; padding:10px; margin:5px 0 12px 0; background:#111; border:1px solid #2e2e33; color:#fff; border-radius:6px;">
+                        
+                        <label style="font-size:12px; color:#aaa;">Phone Number</label>
+                        <input type="text" id="editCustPhone" value="${ord.customerPhone}" style="width:100%; padding:10px; margin:5px 0 12px 0; background:#111; border:1px solid #2e2e33; color:#fff; border-radius:6px;">
+                        
+                        <label style="font-size:12px; color:#aaa;">Delivery Address</label>
+                        <textarea id="editCustAddress" style="width:100%; padding:10px; margin:5px 0 12px 0; background:#111; border:1px solid #2e2e33; color:#fff; border-radius:6px; height:70px;">${ord.customerAddress}</textarea>
+                        
+                        <label style="font-size:12px; color:#aaa;">Total Amount</label>
+                        <input type="text" id="editTotalAmount" value="${ord.totalAmount}" style="width:100%; padding:10px; margin:5px 0 15px 0; background:#111; border:1px solid #2e2e33; color:#fff; border-radius:6px;">
+                        
+                        <div style="display:flex; gap:10px;">
+                            <button type="button" onclick="closeOrderEditModal()" style="flex:1; background:#222; color:#fff; border:1px solid #333; padding:10px; border-radius:6px;">Cancel</button>
+                            <button type="button" onclick="saveEditedOrder()" style="flex:2; background:#d4af37; color:#000; font-weight:bold; padding:10px; border-radius:6px; border:none;">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+
+        function closeOrderEditModal() {
+            const modal = document.getElementById('orderEditModal');
+            if(modal) modal.remove();
+        }
+
+        function saveEditedOrder() {
+            const orderId = document.getElementById('editOrderId').value;
+            const trackingId = document.getElementById('editTrackingId').value.trim();
+            const customerName = document.getElementById('editCustName').value.trim();
+            const customerPhone = document.getElementById('editCustPhone').value.trim();
+            const customerAddress = document.getElementById('editCustAddress').value.trim();
+            const totalAmount = document.getElementById('editTotalAmount').value.trim();
+
+            if(!customerName || !customerPhone) {
+                alert("Name and Phone cannot be empty!");
+                return;
+            }
+
+            db.collection("orders").doc(orderId).update({
+                trackingId: trackingId,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                customerAddress: customerAddress,
+                totalAmount: totalAmount
+            }).then(() => {
+                alert("Order updated successfully!");
+                closeOrderEditModal();
+            }).catch(err => {
+                alert("Error updating order: " + err.message);
+            });
+        }
+
+        function toggleSelectAll(master) {
+            document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = master.checked);
+        }
+
+        function deleteSelectedOrders() {
+            const checkboxes = document.querySelectorAll('.order-checkbox:checked');
+            if (checkboxes.length === 0) return alert("Select at least one order!");
+
+            if (confirm(`Delete ${checkboxes.length} selected orders?`)) {
+                checkboxes.forEach(cb => {
+                    let orderId = cb.value;
+                    moveToRecycleBin(orderId, () => {
+                        db.collection("orders").doc(orderId).delete().catch(err => {
+                            alert("Delete failed: " + err.message);
+                        });
+                    });
+                });
+            }
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('editProdId').value;
+            const title = document.getElementById('prodTitle').value;
+            const price = Number(document.getElementById('prodPrice').value);
+            const colors = document.getElementById('prodColors').value.split(',').map(s => s.trim());
+            const sizes = document.getElementById('prodSizes').value.split(',').map(s => s.trim());
+            const category = document.getElementById('prodCategory').value;
+            const image = document.getElementById('prodImage').value;
+
+            if (!image && !id) {
+                alert("Please upload and crop main cover image.");
+                return;
+            }
+
+            const productData = { title, price, colors, sizes, category };
+            if (image) productData.image = image;
+            
+            if (uploadedExtraImagesArray.length > 0) {
+                let mainImg = image || document.getElementById('prodImage').value;
+                productData.images = [mainImg, ...uploadedExtraImagesArray];
+            } else if (!productData.images && image) {
+                productData.images = [image];
+            }
+
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerText = "Publishing...";
+            saveBtn.disabled = true;
+
+            if (id) {
+                db.collection("products").doc(id).update(productData).then(() => {
+                    alert("Product updated successfully!");
+                    resetForm();
+                }).catch(err => {
+                    alert("Error: " + err.message);
+                    saveBtn.innerText = "Update Product";
+                    saveBtn.disabled = false;
+                });
+            } else {
+                productData.isPinned = false;
+                productData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                db.collection("products").add(productData).then(() => {
+                    alert("Product published live successfully!");
+                    resetForm();
+                }).catch(err => {
+                    alert("Error: " + err.message);
+                    saveBtn.innerText = "Publish Product";
+                    saveBtn.disabled = false;
+                });
+            }
+        }
+
+        function loadProducts() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '<p style="color: var(--text-muted); grid-column:1/-1;">Loading products...</p>';
+
+            db.collection("products").onSnapshot((querySnapshot) => {
+                if (querySnapshot.empty) {
+                    allProductsCache = [];
+                    container.innerHTML = '<p style="color: var(--text-muted); grid-column:1/-1;">No products found.</p>';
+                    renderCollectionFolders();
+                    return;
+                }
+                
+                let prods = [];
+                querySnapshot.forEach((doc) => {
+                    prods.push({ id: doc.id, ...doc.data() });
+                });
+
+                prods.sort((a, b) => {
+                    if (a.isPinned && !b.isPinned) return -1;
+                    if (!a.isPinned && b.isPinned) return 1;
+                    return 0;
+                });
+
+                allProductsCache = prods;
+                renderCollectionFolders();
+                filterProducts();
+            });
+        }
+
+        function filterProducts() {
+            const container = document.getElementById('productsContainer');
+            const searchVal = document.getElementById('searchProductsInput').value.toLowerCase().trim();
+
+            let filtered = allProductsCache.filter(p => {
+                const matchesCategory = (selectedCategoryFilter === 'ALL') || ((p.category || 'New Arrivals') === selectedCategoryFilter);
+                
+                const titleMatch = (p.title || '').toLowerCase().includes(searchVal);
+                const colorMatch = (p.colors || []).join(' ').toLowerCase().includes(searchVal);
+                const sizeMatch = (p.sizes || []).join(' ').toLowerCase().includes(searchVal);
+                const matchesSearch = titleMatch || colorMatch || sizeMatch;
+
+                return matchesCategory && matchesSearch;
+            });
+
+            if(filtered.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); grid-column:1/-1; text-align:center; padding:30px;">No matching products found.</p>';
+                return;
+            }
+
+            let html = '';
+            filtered.forEach((p) => {
+                const safeObj = {id: p.id, title: p.title, price: p.price, colors: p.colors, sizes: p.sizes, category: p.category, image: p.image, images: p.images, isPinned: p.isPinned || false};
+                const pData = JSON.stringify(safeObj).replace(/"/g, '&quot;');
+                const isPinned = p.isPinned || false;
+
+                html += `
+                    <div class="prod-gallery-card ${isPinned ? 'pinned' : ''}">
+                        <div class="prod-img-box">
+                            <input type="checkbox" class="product-checkbox prod-select-check" value="${p.id}">
+                            ${isPinned ? '<span class="prod-pinned-badge">📌 Pinned</span>' : ''}
+                            <img src="${p.image}" onerror="this.src='https://via.placeholder.com/200x260'" loading="lazy">
+                        </div>
+                        <div class="prod-details">
+                            <div>
+                                <h4 class="prod-title-text" title="${p.title}">${p.title}</h4>
+                                <div class="prod-price-text">SAR ${p.price}</div>
+                                <span class="tag">${p.category || 'New Arrivals'}</span>
+                            </div>
+                            <div class="prod-actions">
+                                <button onclick="editProduct(${pData})" style="background:#222; color:var(--accent-gold); border:1px solid var(--border-color);"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="togglePinProduct('${p.id}', ${!isPinned})" style="background:#222; color:${isPinned ? '#2ecc71' : '#aaa'}; border:1px solid var(--border-color);"><i class="fa-solid fa-thumbtack"></i></button>
+                                <button onclick="deleteProduct('${p.id}')" style="background:#ff4d4d; color:#fff; border:none;"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function editProduct(p) {
+            document.getElementById('editProdId').value = p.id;
+            document.getElementById('prodTitle').value = p.title;
+            document.getElementById('prodPrice').value = p.price;
+            document.getElementById('prodColors').value = (p.colors || []).join(', ');
+            document.getElementById('prodSizes').value = (p.sizes || []).join(', ');
+            document.getElementById('prodCategory').value = p.category || 'Best Sellers';
+            document.getElementById('prodImage').value = p.image;
+            window.compressedMainImage = p.image;
+
+            document.getElementById('formHeading').innerText = "Edit Product";
+            document.getElementById('saveBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Update Product';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('addProductForm').reset();
+            document.getElementById('editProdId').value = '';
+            document.getElementById('prodImage').value = '';
+            window.compressedMainImage = '';
+            uploadedExtraImagesArray = [];
+            document.getElementById('extraImagesPreview').innerText = '';
+            document.getElementById('formHeading').innerText = "Add New Product";
+            document.getElementById('saveBtn').innerHTML = '<i class="fa-solid fa-plus"></i> Publish Product';
+            document.getElementById('saveBtn').disabled = false;
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function togglePinProduct(id, pinStatus) {
+            db.collection("products").doc(id).update({ isPinned: pinStatus }).catch(err => {
+                alert("Error updating pin: " + err.message);
+            });
+        }
+
+        function deleteProduct(id) {
+            if (confirm("Are you sure you want to delete this product?")) {
+                db.collection("products").doc(id).delete().catch(err => {
+                    alert("Error deleting product: " + err.message);
+                });
+            }
+        }
+
+        function toggleSelectAllProducts(master) {
+            document.querySelectorAll('.product-checkbox').forEach(cb => cb.checked = master.checked);
+        }
+
+        function deleteSelectedProducts() {
+            const checkboxes = document.getElementById('.product-checkbox:checked');
+            if (checkboxes.length === 0) return alert("Select at least one product!");
+
+            if (confirm(`Delete ${checkboxes.length} selected products?`)) {
+                checkboxes.forEach(cb => {
+                    db.collection("products").doc(cb.value).delete().catch(err => {});
+                });
+            }
+        }
+    </script>
+</body>
+</html>
